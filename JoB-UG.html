@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Pizarra JoB · Edición P-clase</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1a2634">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pizarrón JB">
+
+  <!-- Carga rápida: conexión anticipada a los CDN y fuentes de íconos pedidas desde el inicio -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/webfonts/fa-solid-900.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/webfonts/fa-regular-400.woff2">
+
+  <!-- Los íconos sí se necesitan para pintar la interfaz. La tipografía Inter NO bloquea la pantalla (se aplica al llegar). -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap"></noscript>
+  <!-- pdf.js (≈1 MB) ya no se descarga al abrir: se carga solo si el usuario importa un PDF -->
+  <style>
+    /* ===== ESTILOS COMPLETOS ===== */
+    * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+    html, body { height: 100%; overflow: hidden; }
+    body { background: #f0f2f5; display: flex; justify-content: center; align-items: center; font-family: 'Inter', sans-serif; touch-action: none; }
+    .pizarra-wrapper { background: #ffffff; border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 4px 12px rgba(0,0,0,0.05); padding: 12px; display: inline-block; position: relative; transform-origin: center center; transition: transform 0.15s ease; }
+    .barra-superior { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.96); border-radius: 40px; padding: 6px 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid rgba(255,255,255,0.5); position: absolute; top: 18px; left: 18px; z-index: 20; pointer-events: auto; }
+    .iconos-barra-superior { display: flex; align-items: center; gap: 8px; overflow: hidden; max-width: 900px; opacity: 1; transition: max-width 0.3s ease, opacity 0.2s ease, margin 0.3s ease; }
+    .iconos-barra-superior.contraida { max-width:0; opacity:0; pointer-events:none; }
+    #btnToggleBarraSuperior i { transition: transform 0.3s ease; }
+    #btnToggleBarraSuperior.contraido i { transform: rotate(180deg); }
+    .agarre-barra { width: 22px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #9aa6b6; font-size: 14px; cursor: grab; touch-action: none; border-radius: 40px; transition: color 0.15s ease, background 0.15s ease; }
+    .agarre-barra:hover { color: #1a2634; background: rgba(0,0,0,0.06); }
+    .barra-superior.arrastrando { box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .barra-superior.arrastrando .agarre-barra { cursor: grabbing; color: #1a2634; }
+    /* Ventana de ayuda de instalación */
+    .modal-fondo { display: none; position: fixed; inset: 0; background: rgba(15,23,32,0.55); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-fondo.visible { display: flex; }
+    .modal-caja { background: #ffffff; border-radius: 22px; padding: 30px 32px; width: min(90vw, 400px); text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+    .modal-icono { width: 52px; height: 52px; border-radius: 50%; background: #eef1f5; color: #1a2634; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 14px; }
+    .modal-caja h3 { font-size: 1.15rem; color: #1a2634; margin-bottom: 8px; }
+    .modal-caja p { font-size: 0.9rem; color: #5a6a7a; margin-bottom: 18px; line-height: 1.5; }
+    .modal-botones { display: flex; gap: 10px; }
+    .btn-modal { flex: 1; padding: 11px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.15s ease; }
+    .btn-modal-primario { background: #1a2634; color: #ffffff; }
+    .btn-modal-primario:hover { background: #223349; }
+    .barra-superior .btn-icon { width: 32px; height: 32px; border: none; background: transparent; border-radius: 40px; color: #3a3f4b; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; touch-action: manipulation; }
+    .barra-superior .btn-icon:hover { background: rgba(0,0,0,0.06); transform: scale(1.05); }
+    .barra-superior .btn-icon:active { transform: scale(0.92); }
+    .barra-superior .btn-icon.activo { background: #d0d9e8; color: #1a2634; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+    .barra-superior .btn-icon:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+    .interruptor { display: inline-flex; align-items: center; cursor: pointer; margin: 0 2px; }
+    .interruptor input { display: none; }
+    .interruptor-riel { width: 34px; height: 20px; background: #cfd6e0; border-radius: 20px; position: relative; transition: background 0.2s ease; flex-shrink: 0; }
+    .interruptor-bola { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #ffffff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.2s ease; }
+    .interruptor input:checked + .interruptor-riel { background: #2563eb; }
+    .interruptor input:checked + .interruptor-riel .interruptor-bola { transform: translateX(14px); }
+    .interruptor.deshabilitado { opacity: 0.4; pointer-events: none; }
+    .pizarra-container { position: relative; width: 1200px; height: 700px; border-radius: 20px; overflow: hidden; background: #fafafa; box-shadow: inset 0 2px 8px rgba(0,0,0,0.04); touch-action: none; margin-top: 10px; }
+    .lupa-overlay { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,0.9); box-shadow: 0 6px 20px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(0,0,0,0.12); pointer-events: none; overflow: hidden; z-index: 50; display: none; }
+    .lupa-overlay canvas { width: 100%; height: 100%; display: block; }
+    .barra-pestanas { display: flex; align-items: center; gap: 6px; margin-top: 10px; width: 1200px; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 4px; scrollbar-width: thin; }
+    .barra-pestanas::-webkit-scrollbar { height: 6px; }
+    .barra-pestanas::-webkit-scrollbar-thumb { background: #d0d9e8; border-radius: 10px; }
+    .barra-pestanas::-webkit-scrollbar-track { background: transparent; }
+    .pestana { display: flex; align-items: center; gap: 8px; padding: 7px 10px 7px 14px; border-radius: 14px; background: #eef1f5; color: #5a6a7a; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; flex-shrink: 0; user-select: none; }
+    .pestana:hover { background: #e2e7ee; }
+    .pestana.activa { background: #1a2634; color: #ffffff; box-shadow: 0 3px 10px rgba(26,38,52,0.25); }
+    .pestana .cerrar-pestana { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; opacity: 0.55; font-size: 0.75rem; line-height: 1; }
+    .pestana .cerrar-pestana:hover { opacity: 1; background: rgba(0,0,0,0.12); }
+    .pestana.activa .cerrar-pestana:hover { background: rgba(255,255,255,0.22); }
+    .btn-nueva-pestana { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #eef1f5; color: #5a6a7a; cursor: pointer; flex-shrink: 0; transition: all 0.15s ease; }
+    .btn-nueva-pestana:hover { background: #2563eb; color: #ffffff; transform: scale(1.08); }
+    .pizarra-viewport { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; transition: transform 0.1s ease-out; will-change: transform; }
+    .pizarra-viewport canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 20px; touch-action: none; pointer-events: none; }
+    #canvasFondo { background: transparent; z-index: 0; pointer-events: none; }
+    #canvasImagenFondo { background: transparent; z-index: 1; pointer-events: none; }
+    #canvasPrincipal { background: transparent; z-index: 2; pointer-events: auto; }
+    #canvasTemporal { background: transparent; z-index: 3; pointer-events: none; }
+    #canvasGrid { background: transparent; z-index: 4; pointer-events: none; opacity: 0.5; display: none; }
+    #canvasMarcador { background: transparent; z-index: 5; pointer-events: none; display: none; }
+    #marcoTablero { position: absolute; top: 0; left: 0; width: 1200px; height: 700px; border: 3px solid #000000; border-radius: 20px; box-sizing: border-box; pointer-events: none; z-index: 6; }
+    .fila-pizarron { display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; }
+    .barra-lateral { display: flex; flex-direction: column; align-items: center; gap: 6px; background: rgba(255,255,255,0.96); border-radius: 28px; padding: 10px 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); border: 1px solid rgba(255,255,255,0.5); touch-action: none; width: 48px; flex-shrink: 0; }
+    .barra-lateral .btn-icon { width: 34px; height: 34px; border: none; background: transparent; border-radius: 40px; color: #3a3f4b; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; touch-action: manipulation; flex-shrink: 0; }
+    .barra-lateral .btn-icon:hover { background: rgba(0,0,0,0.06); transform: scale(1.02); }
+    .barra-lateral .btn-icon:active { transform: scale(0.92); }
+    .barra-lateral .btn-icon.activo { background: #d0d9e8; color: #1a2634; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+    .barra-lateral .separador { width: 26px; height: 1px; background: #d0d7e2; margin: 4px 0; flex-shrink: 0; }
+    .grupo-herramientas { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+    .grupo-herramientas .toggle-grupo { background: transparent; border: none; color: #6a7a8a; font-size: 12px; cursor: pointer; touch-action: manipulation; padding: 2px 0; width: 100%; display: flex; justify-content: center; align-items: center; gap: 2px; }
+    .grupo-herramientas .toggle-grupo:hover { color: #1a2634; }
+    .grupo-herramientas.contraido .toggle-grupo i:first-child { transform: rotate(-90deg); }
+    .grupo-herramientas.contraido .iconos-grupo { display: none; }
+    .grupo-herramientas .iconos-grupo { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+    .floating-panel { display: none; position: fixed; background: rgba(255,255,255,0.96); border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.15); padding: 12px; border: 1px solid rgba(255,255,255,0.5); min-width: 140px; z-index: 999; flex-direction: column; gap: 8px; touch-action: auto; pointer-events: auto; }
+    .floating-panel.visible { display: flex; }
+    .floating-panel .grupo-colores { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .floating-panel .color-swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: 0.2s; touch-action: manipulation; }
+    .floating-panel .color-swatch:hover { transform: scale(1.15); }
+    .floating-panel .color-swatch.seleccionado { border-color: #1a2634; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1a2634; }
+    .floating-panel .grosor-group { display: flex; gap: 8px; justify-content: center; }
+    .floating-panel .grosor-btn { width: 36px; height: 36px; border-radius: 8px; border: 2px solid #d0d7e2; background: transparent; color: #1a2634; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.15s; touch-action: manipulation; display: flex; align-items: center; justify-content: center; }
+    .floating-panel .grosor-btn:hover { background: #eef2f7; }
+    .floating-panel .grosor-btn.seleccionado { border-color: #1a2634; background: #d0d9e8; }
+    .btn-cp-accion { width: 34px; height: 34px; font-size: 0.85rem; border: none; background: transparent; border-radius: 8px; color: #3a3f4b; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; touch-action: manipulation; }
+    .btn-cp-accion:hover { background: #eef2f7; }
+    .btn-cp-accion:active { transform: scale(0.92); }
+    .btn-cp-accion:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+    .btn-escalar { width: auto; min-width: 36px; height: 34px; border-radius: 8px; border: 2px solid #d0d7e2; background: transparent; color: #1a2634; font-weight: 600; font-size: 0.75rem; cursor: pointer; transition: 0.15s; touch-action: manipulation; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+    .btn-escalar:hover { background: #eef2f7; }
+    .btn-escalar:active { transform: scale(0.95); }
+    .separador-cp { width: 1px; height: 24px; background: #d0d7e2; margin: 0 4px; }
+    #btnCopiarCP.modo-copiar { background: #2d8f4a !important; color: #fff !important; border-color: #1a5a2a !important; box-shadow: 0 0 0 2px rgba(45,143,74,0.5) !important; }
+    #btnCortarCP.modo-cortar { background: #c2410c !important; color: #fff !important; border-color: #8a2e08 !important; box-shadow: 0 0 0 2px rgba(194,65,12,0.5) !important; }
+    .firma { position: absolute; bottom: 12px; right: 20px; z-index: 20; font-size: 13px; color: #8a96a8; background: rgba(255,255,255,0.7); padding: 4px 14px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.5); pointer-events: none; }
+    #indicadorZoom { font-size: 0.75rem; font-weight: 600; color: #3a3f4b; text-align: center; padding: 4px 0; width: 100%; background: rgba(0,0,0,0.04); border-radius: 12px; user-select: none; }
+  </style>
+</head>
+<body>
+<div class="pizarra-wrapper">
+
+  <!-- ===== ESTRUCTURA HTML ===== -->
+  <div class="fila-pizarron">
+    <!-- BARRA LATERAL -->
+    <div class="barra-lateral" id="barraLateral">
+      <div class="grupo-herramientas" id="grupo1">
+        <button class="toggle-grupo" id="toggleGrupo1"><i class="fas fa-chevron-down"></i> <i class="fas fa-paint-brush" style="font-size:12px;"></i></button>
+        <div class="iconos-grupo">
+          <button class="btn-icon" id="btnLapiz" data-herramienta="lapiz"><i class="fas fa-pencil-alt"></i></button>
+          <button class="btn-icon" id="btnResaltador" data-herramienta="resaltador"><i class="fas fa-highlighter"></i></button>
+          <button class="btn-icon" id="btnGoma" data-herramienta="goma"><i class="fas fa-eraser"></i></button>
+          <button class="btn-icon" id="btnLinea" data-herramienta="linea"><i class="fas fa-minus"></i></button>
+          <button class="btn-icon" id="btnRectangulo" data-herramienta="rectangulo"><i class="fas fa-border-all"></i></button>
+          <button class="btn-icon" id="btnCP" data-herramienta="cp" title="Selección: mover, copiar, pegar, eliminar"><i class="fas fa-vector-square"></i></button>
+        </div>
+      </div>
+      <div class="separador"></div>
+      <div class="grupo-herramientas" id="grupo2">
+        <button class="toggle-grupo" id="toggleGrupo2"><i class="fas fa-chevron-down"></i> <i class="fas fa-cog" style="font-size:12px;"></i></button>
+        <div class="iconos-grupo">
+          <button class="btn-icon" id="btnFondo" data-herramienta="fondo"><i class="fas fa-palette"></i></button>
+          <button class="btn-icon" id="btnGrid" data-herramienta="grid"><i class="fas fa-th"></i></button>
+          <button class="btn-icon" id="btnMover" data-herramienta="mover"><i class="fas fa-arrows-alt"></i></button>
+          <button class="btn-icon" id="btnZoomIn"><i class="fas fa-plus-circle"></i></button>
+          <button class="btn-icon" id="btnZoomOut"><i class="fas fa-minus-circle"></i></button>
+          <span id="indicadorZoom" style="font-size:0.75rem; font-weight:600; color:#3a3f4b; text-align:center; padding:2px 0; width:100%;">100%</span>
+          <button class="btn-icon" id="btnRestablecerVista" title="Restablecer vista al tamaño inicial"><i class="fas fa-compress-arrows-alt"></i></button>
+          <button class="btn-icon" id="btnLupa" data-herramienta="lupa" title="Lupa (radio 2.5cm)"><i class="fas fa-search-plus"></i></button>
+        </div>
+      </div>
+      <div class="separador"></div>
+      <button class="btn-icon activo" id="btnNeutro" data-herramienta="neutro" title="Modo neutro (no dibuja nada)"><i class="far fa-circle"></i></button>
+    </div>
+
+    <!-- BARRA SUPERIOR -->
+    <div class="barra-superior" id="barraSuperior">
+      <span class="agarre-barra" id="agarreBarraSuperior" title="Arrastra para mover el menú · doble clic para devolverlo a su lugar"><i class="fas fa-grip-vertical"></i></span>
+      <div class="separador-vertical"></div>
+      <button class="btn-icon" id="btnDeshacer" title="Deshacer" disabled><i class="fas fa-undo"></i></button>
+      <div class="separador-vertical"></div>
+      <button class="btn-icon" id="btnRehacer" title="Rehacer" disabled><i class="fas fa-redo"></i></button>
+      <div class="separador-vertical"></div>
+      <button class="btn-icon" id="btnToggleBarraSuperior" title="Contraer / expandir menú"><i class="fas fa-chevron-left"></i></button>
+      <div class="separador-vertical" id="separadorToggle"></div>
+      <div class="iconos-barra-superior" id="iconosBarraSuperior">
+        <button class="btn-icon" id="btnLapizTemporal" title="Lápiz temporal (anotación rápida, 4px)"><i class="fas fa-pen-nib"></i></button>
+        <button class="btn-icon" id="btnBorrarTemporal" title="Borrar anotaciones del lápiz temporal"><i class="fas fa-trash"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnImprimir" title="Imprimir pizarra"><i class="fas fa-print"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnGuardarCuaderno" title="Guardar (sobrescribe el archivo actual)"><i class="fas fa-save"></i></button>
+        <button class="btn-icon" id="btnGuardarComoCuaderno" title="Guardar como... (nuevo archivo .job)"><i class="fas fa-file-export"></i></button>
+        <button class="btn-icon" id="btnAbrirCuaderno" title="Abrir cuaderno (.job)"><i class="fas fa-folder-open"></i></button>
+        <input type="file" id="inputAbrirCuaderno" accept=".job,.pizarra,.json,application/json" style="display:none;">
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnImportarPDF" title="Importar PDF"><i class="fas fa-file-pdf"></i></button>
+        <input type="file" id="inputImportarPDF" accept=".pdf,application/pdf" style="display:none;">
+        <label class="interruptor" id="interruptorFondoImagen" title="Mostrar u ocultar el fondo importado">
+          <input type="checkbox" id="checkFondoImagen" checked>
+          <span class="interruptor-riel"><span class="interruptor-bola"></span></span>
+        </label>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnPegarImagen" title="Pegar imagen del portapapeles (Ctrl+C)"><i class="fas fa-clipboard"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnPantallaCompleta" title="Modo pantalla completa"><i class="fas fa-expand"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnActualizarMarcador" title="Actualizar y mostrar/ocultar el marcador"><i class="fas fa-sync-alt"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnMoverIzquierda" title="Mover la vista a la izquierda"><i class="fas fa-arrow-left"></i></button>
+        <button class="btn-icon" id="btnMoverDerecha" title="Mover la vista a la derecha"><i class="fas fa-arrow-right"></i></button>
+        <button class="btn-icon" id="btnMoverArriba" title="Mover la vista hacia arriba"><i class="fas fa-arrow-up"></i></button>
+        <button class="btn-icon" id="btnMoverAbajo" title="Mover la vista hacia abajo"><i class="fas fa-arrow-down"></i></button>
+        <div class="separador-vertical" id="separadorInstalar"></div>
+        <button class="btn-icon" id="btnInstalarApp" title="Instalar Pizarrón JoB como aplicación (gratis)"><i class="fas fa-download"></i></button>
+      </div>
+    </div>
+
+    <!-- PIZARRÓN -->
+    <div class="pizarra-container" id="pizarraContainer">
+      <div class="pizarra-viewport" id="viewport">
+        <canvas id="canvasFondo" width="1200" height="700"></canvas>
+        <canvas id="canvasImagenFondo" width="1200" height="700"></canvas>
+        <canvas id="canvasPrincipal" width="1200" height="700"></canvas>
+        <canvas id="canvasTemporal" width="1200" height="700"></canvas>
+        <canvas id="canvasGrid" width="1200" height="700"></canvas>
+        <canvas id="canvasMarcador" width="1200" height="700"></canvas>
+        <div id="marcoTablero"></div>
+      </div>
+      <div class="lupa-overlay" id="lupaOverlay"><canvas id="lupaCanvas"></canvas></div>
+      <!-- PANELES FLOTANTES -->
+      <div class="floating-panel" id="panelLapiz">
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em;">COLOR</div>
+        <div class="grupo-colores" id="coloresLapiz">
+          <span class="color-swatch seleccionado" style="background:#1a1a1a;" data-color="#1a1a1a"></span>
+          <span class="color-swatch" style="background:#ffffff; border-color:#ccc;" data-color="#ffffff"></span>
+          <span class="color-swatch" style="background:#2563eb;" data-color="#2563eb"></span>
+          <span class="color-swatch" style="background:#dc2626;" data-color="#dc2626"></span>
+          <span class="color-swatch" style="background:#16a34a;" data-color="#16a34a"></span>
+          <span class="color-swatch" style="background:#e67e22;" data-color="#e67e22"></span>
+          <span class="color-swatch" style="background:#9333ea;" data-color="#9333ea"></span>
+        </div>
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em; margin-top:4px;">GROSOR</div>
+        <div class="grosor-group" id="grosorLapiz">
+          <button class="grosor-btn seleccionado" data-size="3">3</button>
+          <button class="grosor-btn" data-size="5">5</button>
+          <button class="grosor-btn" data-size="8">8</button>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelResaltador">
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em;">COLOR</div>
+        <div class="grupo-colores" id="coloresResaltador">
+          <span class="color-swatch seleccionado" style="background:#FFEB3B;" data-color="#FFEB3B" title="Amarillo"></span>
+          <span class="color-swatch" style="background:#76FF03;" data-color="#76FF03" title="Verde"></span>
+          <span class="color-swatch" style="background:#FF4FA3;" data-color="#FF4FA3" title="Rosa"></span>
+        </div>
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em; margin-top:4px;">GROSOR</div>
+        <div class="grosor-group" id="grosorResaltador">
+          <button class="grosor-btn seleccionado" data-size="15">15</button>
+          <button class="grosor-btn" data-size="30">30</button>
+          <button class="grosor-btn" data-size="45">45</button>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelGoma">
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em;">GROSOR DE LA GOMA</div>
+        <div class="grosor-group" id="grosorGomaGrupo">
+          <button class="grosor-btn seleccionado" data-size="25" title="Mediano">M</button>
+          <button class="grosor-btn" data-size="40" title="Grueso">G</button>
+          <button class="grosor-btn" data-size="60" title="Muy grueso">MG</button>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelFondo">
+        <div class="grupo-colores" id="coloresFondo">
+          <span class="color-swatch" style="background:#ffffff;" data-color="#ffffff"></span>
+          <span class="color-swatch" style="background:#f0f0f0;" data-color="#f0f0f0"></span>
+          <span class="color-swatch" style="background:#fce4b8;" data-color="#fce4b8"></span>
+          <span class="color-swatch seleccionado" style="background:#d9e8f5;" data-color="#d9e8f5"></span>
+          <span class="color-swatch" style="background:#c8e6c9;" data-color="#c8e6c9"></span>
+          <span class="color-swatch" style="background:#000000;" data-color="#000000"></span>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelLapizTemporal">
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em;">LÁPIZ TEMPORAL · 4px</div>
+        <div class="grupo-colores" id="coloresLapizTemporal">
+          <span class="color-swatch seleccionado" style="background:#E34234;" data-color="#E34234" title="Bermellón"></span>
+          <span class="color-swatch" style="background:#3F51B5;" data-color="#3F51B5" title="Azul índigo"></span>
+          <span class="color-swatch" style="background:#01796F;" data-color="#01796F" title="Verde pino"></span>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelSeleccionCP" style="min-width:auto; pointer-events:auto; padding: 8px 12px;">
+        <div style="display:flex; gap:6px; justify-content:center; align-items:center;">
+          <button class="btn-cp-accion" id="btnCopiarCP" title="Copiar y mover (deja el original)"><i class="fas fa-copy"></i></button>
+          <button class="btn-cp-accion" id="btnCortarCP" title="Cortar y mover (quita el original)"><i class="fas fa-cut"></i></button>
+          <div class="separador-cp"></div>
+          <button class="btn-escalar" data-factor="0.5" title="Reducir al 50%">1/2</button>
+          <button class="btn-escalar" data-factor="0.75" title="Reducir al 75%">3/4</button>
+          <button class="btn-escalar" data-factor="1.25" title="Aumentar al 125%">5/4</button>
+          <div class="separador-cp"></div>
+          <button class="btn-cp-accion" id="btnPegarCP" title="Confirmar posición" disabled><i class="fas fa-check"></i></button>
+          <button class="btn-cp-accion" id="btnEliminarCP" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>
+      <div class="firma">https://sites.google.com/view/pizarron-job/inicio</div>
+    </div>
+  </div>
+  <div class="barra-pestanas" id="barraPestanas"></div>
+</div>
+
+<!-- ===== AYUDA DE INSTALACIÓN (cuando el navegador no ofrece el diálogo directo) ===== -->
+<div class="modal-fondo" id="modalInstalarFondo">
+  <div class="modal-caja">
+    <div class="modal-icono"><i class="fas fa-download"></i></div>
+    <h3>Instalar Pizarrón JoB</h3>
+    <p id="modalInstalarTexto"></p>
+    <div class="modal-botones">
+      <button class="btn-modal btn-modal-primario" id="btnCerrarInstalar">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================================================================
+// BLOQUE 3 – MÓDULO PIZARRA (COMPLETO)
+// ======================================================================
+const Pizarra = (() => {
+  const contenedor = document.getElementById('pizarraContainer');
+  const viewport = document.getElementById('viewport');
+  const canvasFondo = document.getElementById('canvasFondo');
+  const canvasImagenFondo = document.getElementById('canvasImagenFondo');
+  const canvasP = document.getElementById('canvasPrincipal');
+  const canvasT = document.getElementById('canvasTemporal');
+  const canvasGrid = document.getElementById('canvasGrid');
+  const canvasMarcador = document.getElementById('canvasMarcador');
+  const ctxFondo = canvasFondo.getContext('2d');
+  const ctxImagenFondo = canvasImagenFondo.getContext('2d');
+  const ctxP = canvasP.getContext('2d');
+  const ctxT = canvasT.getContext('2d');
+  const ctxGrid = canvasGrid.getContext('2d');
+
+  const W = 1200, H = 700;
+  canvasP.width = canvasT.width = canvasGrid.width = canvasFondo.width = canvasMarcador.width = canvasImagenFondo.width = W;
+  canvasP.height = canvasT.height = canvasGrid.height = canvasFondo.height = canvasMarcador.height = canvasImagenFondo.height = H;
+
+  let zoom = 1;
+  let panX = 0, panY = 0;
+  let isPanning = false;
+  let panStartX = 0, panStartY = 0;
+
+  let capaActiva = 'principal';
+  let herramientaActiva = 'lapiz';
+  let colorActivo = '#1a1a1a';
+  let grosorActivo = 3;
+  let opacidadActivo = 1;
+  let grosorGoma = 25;
+  let tamanoRect = 40;
+  let fondoColor = '#d9e8f5';
+
+  // Historial por instantáneas de lienzo: copiar y restaurar es inmediato.
+  // (Antes cada trazo generaba un PNG con toDataURL y cada "deshacer" lo decodificaba.)
+  const MAX_HIST = 10;
+  let history = [];
+  let historyIndex = -1;
+  const reservaLienzos = []; // lienzos descartados que se reutilizan para no crear/destruir memoria en cada trazo
+
+  function tomarInstantanea() {
+    let c = reservaLienzos.pop();
+    if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; }
+    const cx = c.getContext('2d');
+    cx.clearRect(0, 0, W, H);
+    cx.drawImage(canvasP, 0, 0);
+    return c;
+  }
+  function descartarInstantaneas(lista) {
+    lista.forEach(c => { if (reservaLienzos.length < 4) reservaLienzos.push(c); });
+  }
+
+  function guardarEstado() {
+    if (historyIndex < history.length - 1) descartarInstantaneas(history.splice(historyIndex + 1));
+    history.push(tomarInstantanea());
+    if (history.length > MAX_HIST) descartarInstantaneas(history.splice(0, history.length - MAX_HIST));
+    historyIndex = history.length - 1;
+    actualizarBotonesHistorial();
+    if (onCambioContenido) onCambioContenido();
+  }
+
+  function restaurarEstado(index) {
+    if (index < 0 || index >= history.length) return;
+    ctxP.clearRect(0, 0, W, H);
+    ctxP.drawImage(history[index], 0, 0);
+    historyIndex = index;
+    ctxT.clearRect(0, 0, W, H);
+    actualizarBotonesHistorial();
+    if (onCambioContenido) onCambioContenido();
+  }
+
+  function deshacer() { if (historyIndex > 0) restaurarEstado(historyIndex - 1); }
+  function rehacer() { if (historyIndex < history.length - 1) restaurarEstado(historyIndex + 1); }
+
+  function actualizarBotonesHistorial() {
+    const btnDeshacer = document.getElementById('btnDeshacer');
+    const btnRehacer = document.getElementById('btnRehacer');
+    if (btnDeshacer) btnDeshacer.disabled = (historyIndex <= 0);
+    if (btnRehacer) btnRehacer.disabled = (historyIndex >= history.length - 1);
+  }
+
+  function inicializarHistorial() {
+    descartarInstantaneas(history.splice(0));
+    history.push(tomarInstantanea());
+    historyIndex = 0;
+    actualizarBotonesHistorial();
+    if (onCambioContenido) onCambioContenido();
+  }
+
+  let isDrawing = false;
+  let lastX = 0, lastY = 0;
+  let startX = 0, startY = 0;
+  let gridVisible = false;
+  let resaltadorColor = '#FFEB3B';
+  let resaltadorGrosor = 15;
+  const RESALTADOR_OPACIDAD = 0.15;
+  let colorTemporal = '#E34234';
+  const GROSOR_TEMPORAL = 4;
+
+  function getCtx() { return capaActiva === 'principal' ? ctxP : ctxT; }
+  function getCanvas() { return capaActiva === 'principal' ? canvasP : canvasT; }
+  function getColorBorrado() { return capaActiva === 'principal' ? fondoColor : '#ffffff'; }
+  function limpiarTemporal() { ctxT.clearRect(0, 0, W, H); if (onCambioContenido) onCambioContenido(); }
+
+  function dibujarPunto(x, y, color, grosor, opacidad) {
+    const ctx = getCtx();
+    ctx.save();
+    ctx.globalAlpha = opacidad;
+    ctx.beginPath();
+    ctx.arc(x, y, grosor/2, 0, Math.PI*2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+  function dibujarLinea(x1, y1, x2, y2, color, grosor, opacidad) {
+    const ctx = getCtx();
+    ctx.save();
+    ctx.globalAlpha = opacidad;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = grosor;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+  function dibujarRectangulo(x, y, w, h, color, grosor, opacidad) {
+    const ctx = getCtx();
+    ctx.save();
+    ctx.globalAlpha = opacidad;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = grosor;
+    ctx.strokeRect(x, y, w, h);
+    ctx.restore();
+  }
+  function borrarRect(x, y, size) {
+    const ctx = getCtx();
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillRect(x - size/2, y - size/2, size, size);
+    ctx.restore();
+    guardarEstado();
+  }
+  function dibujarGridEnCanvas(ctx) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(150,150,150,0.5)';
+    ctx.lineWidth = 0.8;
+    const step = 40;
+    for (let x = 0; x <= W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.restore();
+  }
+  function toggleGrid() {
+    gridVisible = !gridVisible;
+    if (gridVisible) { canvasGrid.style.display = 'block'; ctxGrid.clearRect(0, 0, W, H); dibujarGridEnCanvas(ctxGrid); }
+    else { canvasGrid.style.display = 'none'; ctxGrid.clearRect(0, 0, W, H); }
+    return gridVisible;
+  }
+  function setFondo(color) {
+    fondoColor = color;
+    ctxFondo.save();
+    ctxFondo.fillStyle = color;
+    ctxFondo.fillRect(0, 0, W, H);
+    ctxFondo.restore();
+    if (onCambioContenido) onCambioContenido();
+  }
+  function actualizarTransform() {
+    viewport.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    if (onCambioTransform) onCambioTransform();
+  }
+
+  let tieneFondoImagen = false;
+  let fondoImagenVisible = true;
+  function setFondoImagen(dataUrl, callback) {
+    ctxImagenFondo.clearRect(0, 0, W, H);
+    tieneFondoImagen = !!dataUrl;
+    if (!dataUrl) { if (onCambioContenido) onCambioContenido(); if (callback) callback(); return; }
+    const img = new Image();
+    img.onload = () => { ctxImagenFondo.drawImage(img, 0, 0); if (onCambioContenido) onCambioContenido(); if (callback) callback(); };
+    img.src = dataUrl;
+  }
+  function mostrarFondoImagen(visible) {
+    fondoImagenVisible = visible;
+    canvasImagenFondo.style.display = (tieneFondoImagen && visible) ? 'block' : 'none';
+    if (onCambioContenido) onCambioContenido();
+  }
+  function tieneFondoImagenActivo() { return tieneFondoImagen && fondoImagenVisible; }
+  function getCanvasImagenFondo() { return canvasImagenFondo; }
+
+  function zoomIn() { zoom = Math.min(8, zoom * 1.15); actualizarTransform(); }
+  function zoomOut() { zoom = Math.max(0.25, zoom / 1.15); actualizarTransform(); }
+
+  function getCoords(e) {
+    const rect = contenedor.getBoundingClientRect();
+    const scaleX = W / rect.width;
+    const scaleY = H / rect.height;
+    let cx, cy;
+    if (e.touches) { cx = e.touches[0].clientX; cy = e.touches[0].clientY; e.preventDefault(); }
+    else { cx = e.clientX; cy = e.clientY; }
+    let x = (cx - rect.left) * scaleX;
+    let y = (cy - rect.top) * scaleY;
+    x = (x - panX) / zoom;
+    y = (y - panY) / zoom;
+    return { x, y };
+  }
+
+  function onPointerDown(e) {
+    if (herramientaActiva === 'cp') return;
+    const { x, y } = getCoords(e);
+    const tool = herramientaActiva;
+    if (tool === 'mover') {
+      isPanning = true;
+      viewport.style.transition = 'none'; // sigue al dedo/mouse sin retraso
+      const ev = e.touches ? e.touches[0] : e;
+      panStartX = ev.clientX; panStartY = ev.clientY;
+      return;
+    }
+    if (tool === 'borradorRect') { borrarRect(x, y, tamanoRect); return; }
+    if (tool === 'linea' || tool === 'rectangulo') {
+      isDrawing = true;
+      startX = x; startY = y; lastX = x; lastY = y;
+      ctxT.clearRect(0, 0, W, H);
+      return;
+    }
+    isDrawing = true;
+    lastX = x; lastY = y; startX = x; startY = y;
+    if (tool === 'goma') {
+      const ctx = getCtx();
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, grosorGoma/2, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    } else if (tool === 'lapiz') {
+      dibujarPunto(x, y, colorActivo, (capaActiva === 'principal') ? grosorActivo : 3, (capaActiva === 'principal') ? opacidadActivo : 1);
+    } else if (tool === 'resaltador') {
+      dibujarPunto(x, y, resaltadorColor, resaltadorGrosor, RESALTADOR_OPACIDAD);
+    } else if (tool === 'lapizTemporal') {
+      dibujarPunto(x, y, colorTemporal, GROSOR_TEMPORAL, 1);
+    }
+  }
+
+  function onPointerMove(e) {
+    if (herramientaActiva === 'cp') return;
+    const { x, y } = getCoords(e);
+    const tool = herramientaActiva;
+    if (isPanning) {
+      const ev = e.touches ? e.touches[0] : e;
+      panX += ev.clientX - panStartX;
+      panY += ev.clientY - panStartY;
+      panStartX = ev.clientX;
+      panStartY = ev.clientY;
+      actualizarTransform();
+      return;
+    }
+    if (!isDrawing) return;
+    if (tool === 'linea' || tool === 'rectangulo') {
+      lastX = x; lastY = y;
+      ctxT.clearRect(0, 0, W, H);
+      const grosor = (capaActiva === 'principal') ? grosorActivo : 3;
+      const opacidad = (capaActiva === 'principal') ? opacidadActivo : 1;
+      ctxT.save();
+      ctxT.globalAlpha = opacidad;
+      ctxT.strokeStyle = colorActivo;
+      ctxT.lineWidth = grosor;
+      ctxT.lineCap = 'round';
+      ctxT.lineJoin = 'round';
+      if (tool === 'linea') { ctxT.beginPath(); ctxT.moveTo(startX, startY); ctxT.lineTo(x, y); ctxT.stroke(); }
+      else { const w = x - startX, h = y - startY; ctxT.strokeRect(startX, startY, w, h); }
+      ctxT.restore();
+      return;
+    }
+    if (tool === 'lapiz' || tool === 'resaltador' || tool === 'goma' || tool === 'lapizTemporal') {
+      const ctx = getCtx();
+      if (tool === 'goma') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = grosorGoma;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        let color, grosor, opacidad;
+        if (tool === 'lapiz') { color = colorActivo; grosor = (capaActiva === 'principal') ? grosorActivo : 3; opacidad = (capaActiva === 'principal') ? opacidadActivo : 1; }
+        else if (tool === 'lapizTemporal') { color = colorTemporal; grosor = GROSOR_TEMPORAL; opacidad = 1; }
+        else { color = resaltadorColor; grosor = resaltadorGrosor; opacidad = RESALTADOR_OPACIDAD; }
+        dibujarLinea(lastX, lastY, x, y, color, grosor, opacidad);
+      }
+      lastX = x; lastY = y;
+    }
+  }
+
+  function onPointerUp(e) {
+    if (herramientaActiva === 'cp') return;
+    const tool = herramientaActiva;
+    if (isPanning) { isPanning = false; viewport.style.transition = ''; return; }
+    if (!isDrawing) { if (tool === 'linea' || tool === 'rectangulo') ctxT.clearRect(0, 0, W, H); return; }
+    isDrawing = false;
+    if (tool === 'linea' || tool === 'rectangulo') {
+      const ctx = getCtx();
+      const grosor = (capaActiva === 'principal') ? grosorActivo : 3;
+      const opacidad = (capaActiva === 'principal') ? opacidadActivo : 1;
+      ctx.save();
+      ctx.globalAlpha = opacidad;
+      ctx.strokeStyle = colorActivo;
+      ctx.lineWidth = grosor;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (tool === 'linea') { ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(lastX, lastY); ctx.stroke(); }
+      else { const w = lastX - startX, h = lastY - startY; ctx.strokeRect(startX, startY, w, h); }
+      ctx.restore();
+      ctxT.clearRect(0, 0, W, H);
+      guardarEstado();
+    } else if (tool === 'lapiz' || tool === 'resaltador' || tool === 'goma') {
+      guardarEstado();
+    } else if (tool === 'lapizTemporal') {
+      if (onCambioContenido) onCambioContenido();
+    }
+  }
+
+  function addEvent(el, type, handler) {
+    el.addEventListener(type, handler);
+    if (type === 'mousedown') el.addEventListener('touchstart', handler, { passive: false });
+    if (type === 'mousemove') { window.addEventListener('touchmove', handler, { passive: false }); el.addEventListener('touchmove', handler, { passive: false }); }
+    if (type === 'mouseup') { window.addEventListener('touchend', handler, { passive: false }); el.addEventListener('touchend', handler, { passive: false }); }
+  }
+  addEvent(contenedor, 'mousedown', onPointerDown);
+  addEvent(window, 'mousemove', onPointerMove);
+  addEvent(window, 'mouseup', onPointerUp);
+
+  function setHerramienta(tool, capa) {
+    herramientaActiva = tool;
+    capaActiva = capa;
+    canvasT.style.pointerEvents = (capa === 'temporal') ? 'auto' : 'none';
+    canvasP.style.pointerEvents = (capa === 'principal') ? 'auto' : 'none';
+    ctxT.clearRect(0, 0, W, H);
+  }
+
+  function setResaltadorColor(color) { resaltadorColor = color; }
+  function setResaltadorGrosor(grosor) { resaltadorGrosor = grosor; }
+  function getTransform() { return { panX, panY, zoom }; }
+  function moverVista(dx, dy) { panX += dx; panY += dy; actualizarTransform(); }
+  function setTransformCompleta(nuevoZoom, nuevoPanX, nuevoPanY) { zoom = nuevoZoom; panX = nuevoPanX; panY = nuevoPanY; actualizarTransform(); }
+  function getColorFondo() { return fondoColor; }
+  function getCanvasPrincipal() { return canvasP; }
+  function getCanvasTemporal() { return canvasT; }
+  function getCanvasFondo() { return canvasFondo; }
+  function getCanvasGrid() { return canvasGrid; }
+  function getContenedor() { return contenedor; }
+  function estaDibujando() { return isDrawing; }
+  function getPuntoDeCentroEnTablero() {
+    const rect = contenedor.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const scaleX = W / rect.width;
+    const scaleY = H / rect.height;
+    let x = (cx - rect.left) * scaleX;
+    let y = (cy - rect.top) * scaleY;
+    x = (x - panX) / zoom;
+    y = (y - panY) / zoom;
+    return { x, y };
+  }
+
+  let onCambioContenido = null;
+  let onCambioTransform = null;
+  function setOnCambioContenido(fn) { onCambioContenido = fn; }
+  function setOnCambioTransform(fn) { onCambioTransform = fn; }
+
+  return {
+    setHerramienta,
+    setColor(c) { colorActivo = c; },
+    setGrosor(v, capa) { if (capa === 'principal') grosorActivo = parseFloat(v); },
+    setOpacidad(v, capa) { if (capa === 'principal') opacidadActivo = parseFloat(v) / 100; },
+    setGrosorGoma(s) { grosorGoma = s; },
+    setTamanoRect(s) { tamanoRect = s; },
+    setResaltadorColor,
+    setResaltadorGrosor,
+    setColorTemporal(c) { colorTemporal = c; },
+    zoomIn,
+    zoomOut,
+    deshacer,
+    rehacer,
+    guardarEstado,
+    limpiarTemporal,
+    toggleGrid,
+    setFondo,
+    setFondoImagen,
+    mostrarFondoImagen,
+    tieneFondoImagenActivo,
+    getCanvasImagenFondo,
+    getCanvas,
+    ctxT,
+    W,
+    H,
+    getTransform,
+    moverVista,
+    setTransformCompleta,
+    getColorFondo,
+    getCanvasPrincipal,
+    getCanvasTemporal,
+    getCanvasFondo,
+    getCanvasGrid,
+    getContenedor,
+    estaDibujando,
+    getPuntoDeCentroEnTablero,
+    setOnCambioContenido,
+    setOnCambioTransform,
+    actualizarBotonesHistorial,
+    inicializarHistorial,
+  };
+})();
+
+// ======================================================================
+// BLOQUE 4 – SELECTION MANAGER (MANITA)
+// ======================================================================
+class SelectionManager {
+  constructor(opciones) {
+    this.canvasP = opciones.canvasPrincipal;
+    this.canvasT = opciones.canvasTemporal;
+    this.contenedor = opciones.contenedor;
+    this.obtenerColorFondo = opciones.obtenerColorFondo || (() => '#ffffff');
+    this.pintarFondoEnRect = opciones.pintarFondoEnRect || ((ctx, x, y, w, h) => {
+      ctx.save(); ctx.fillStyle = this.obtenerColorFondo(); ctx.fillRect(x, y, w, h); ctx.restore();
+    });
+    this.guardarEstado = opciones.guardarEstado || (() => {});
+    this.handleSize = opciones.handleSize || 12;
+    this.getTransform = opciones.getTransform || (() => ({ panX: 0, panY: 0, zoom: 1 }));
+
+    this.ctxP = this.canvasP.getContext('2d');
+    this.ctxT = this.canvasT.getContext('2d');
+    this.W = this.canvasP.width;
+    this.H = this.canvasP.height;
+
+    this.seleccion = null;
+    this.portapapeles = null;
+    this.activo = false;
+
+    this.isSelecting = false;
+    this.selectionDrag = null;
+    this.resizeHandle = null;
+    this.startX = 0;
+    this.startY = 0;
+
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+
+    this._onPointerDown = this._onPointerDown.bind(this);
+    this._onPointerMove = this._onPointerMove.bind(this);
+    this._onPointerUp = this._onPointerUp.bind(this);
+  }
+
+  activar() {
+    if (this.activo) return;
+    this.activo = true;
+    this._addEvent(this.contenedor, 'pointerdown', this._onPointerDown);
+    this._addEvent(window, 'pointermove', this._onPointerMove);
+    this._addEvent(window, 'pointerup', this._onPointerUp);
+    this.limpiarSeleccion();
+    console.log('🔍 Selección normal activada');
+  }
+
+  desactivar() {
+    if (!this.activo) return;
+    this.activo = false;
+    this._removeEvent(this.contenedor, 'pointerdown', this._onPointerDown);
+    this._removeEvent(window, 'pointermove', this._onPointerMove);
+    this._removeEvent(window, 'pointerup', this._onPointerUp);
+    this.limpiarSeleccion();
+    console.log('🔍 Selección normal desactivada');
+  }
+
+  limpiarSeleccion() {
+    this.seleccion = null;
+    this.isSelecting = false;
+    this.selectionDrag = null;
+    this.resizeHandle = null;
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+  }
+
+  dibujarSeleccion() {
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    if (!this.seleccion) return;
+    const { x, y, w, h } = this.seleccion;
+    this.ctxT.save();
+    this.ctxT.setLineDash([6, 6]);
+    this.ctxT.strokeStyle = '#2c6b9e';
+    this.ctxT.lineWidth = 2;
+    this.ctxT.strokeRect(x, y, w, h);
+    this.ctxT.restore();
+    const handles = this._getHandles(x, y, w, h);
+    this.ctxT.save();
+    this.ctxT.fillStyle = '#2c6b9e';
+    handles.forEach(h => {
+      this.ctxT.fillRect(h.x - this.handleSize/2, h.y - this.handleSize/2,
+                         this.handleSize, this.handleSize);
+    });
+    this.ctxT.restore();
+  }
+
+  _getHandles(x, y, w, h) {
+    return [
+      { x, y, id: 'tl' },
+      { x: x + w/2, y, id: 't' },
+      { x: x + w, y, id: 'tr' },
+      { x: x + w, y: y + h/2, id: 'r' },
+      { x: x + w, y: y + h, id: 'br' },
+      { x: x + w/2, y: y + h, id: 'b' },
+      { x, y: y + h, id: 'bl' },
+      { x, y: y + h/2, id: 'l' }
+    ];
+  }
+
+  _getHandleAt(x, y) {
+    if (!this.seleccion) return null;
+    const handles = this._getHandles(this.seleccion.x, this.seleccion.y, this.seleccion.w, this.seleccion.h);
+    const half = this.handleSize / 2;
+    for (let h of handles) {
+      if (Math.abs(x - h.x) < half && Math.abs(y - h.y) < half) return h.id;
+    }
+    return null;
+  }
+
+  _getCoords(e) {
+    const rect = this.contenedor.getBoundingClientRect();
+    const scaleX = this.W / rect.width;
+    const scaleY = this.H / rect.height;
+    let clientX, clientY;
+    if (e.touches) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+      e.preventDefault();
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    let x = (clientX - rect.left) * scaleX;
+    let y = (clientY - rect.top) * scaleY;
+    const transform = this.getTransform();
+    x = (x - transform.panX) / transform.zoom;
+    y = (y - transform.panY) / transform.zoom;
+    return { x, y };
+  }
+
+  _onPointerDown(e) {
+    if (!this.activo) return;
+    const { x, y } = this._getCoords(e);
+    if (this.seleccion) {
+      const handle = this._getHandleAt(x, y);
+      if (handle) {
+        this.resizeHandle = handle;
+        this.selectionDrag = 'resize';
+        this.startX = x;
+        this.startY = y;
+        this._iniciarArrastreContenido();
+        return;
+      }
+      if (x >= this.seleccion.x && x <= this.seleccion.x + this.seleccion.w &&
+          y >= this.seleccion.y && y <= this.seleccion.y + this.seleccion.h) {
+        this.selectionDrag = 'move';
+        this.startX = x;
+        this.startY = y;
+        this._iniciarArrastreContenido();
+        return;
+      }
+      this.limpiarSeleccion();
+    }
+    this.isSelecting = true;
+    this.startX = x;
+    this.startY = y;
+    this.seleccion = { x, y, w: 0, h: 0 };
+  }
+
+  _onPointerMove(e) {
+    if (!this.activo) return;
+    const { x, y } = this._getCoords(e);
+    if (this.isSelecting) {
+      const dx = x - this.startX;
+      const dy = y - this.startY;
+      this.seleccion.w = dx;
+      this.seleccion.h = dy;
+      this.dibujarSeleccion();
+      return;
+    }
+    if (this.selectionDrag === 'move') {
+      const dx = x - this.startX;
+      const dy = y - this.startY;
+      this._moverSeleccionConContenido(dx, dy);
+      this.startX = x;
+      this.startY = y;
+      return;
+    }
+    if (this.selectionDrag === 'resize') {
+      this._redimensionarSeleccionConContenido(this.resizeHandle, x, y);
+      this.startX = x;
+      this.startY = y;
+      return;
+    }
+  }
+
+  _onPointerUp(e) {
+    if (!this.activo) return;
+    if (this.isSelecting) {
+      this.isSelecting = false;
+      let { x, y, w, h } = this.seleccion;
+      if (w < 0) { x += w; w = -w; }
+      if (h < 0) { y += h; h = -h; }
+      if (w < 5 || h < 5) {
+        this.limpiarSeleccion();
+      } else {
+        this.seleccion = { x, y, w, h };
+        this.dibujarSeleccion();
+      }
+      return;
+    }
+    if (this.selectionDrag) {
+      this._finalizarArrastreContenido();
+      this.selectionDrag = null;
+      this.resizeHandle = null;
+    }
+  }
+
+  _iniciarArrastreContenido() {
+    if (!this.seleccion) return;
+    const { x, y, w, h } = this.seleccion;
+    const imgData = this.ctxP.getImageData(x, y, w, h);
+    this.dragTempCanvas = document.createElement('canvas');
+    this.dragTempCanvas.width = w;
+    this.dragTempCanvas.height = h;
+    this.dragTempCanvas.getContext('2d').putImageData(imgData, 0, 0);
+    this.dragOriginalRect = { x, y, w, h };
+    this.dragCurrentRect = { x, y, w, h };
+  }
+
+  _moverSeleccionConContenido(dx, dy) {
+    if (!this.dragTempCanvas || !this.dragCurrentRect) return;
+    const { w, h } = this.dragCurrentRect;
+    const newX = this.dragCurrentRect.x + dx;
+    const newY = this.dragCurrentRect.y + dy;
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    const { x: origX, y: origY, w: origW, h: origH } = this.dragOriginalRect;
+    this.pintarFondoEnRect(this.ctxT, origX, origY, origW, origH);
+    this.ctxT.drawImage(this.dragTempCanvas, newX, newY, w, h);
+    this.seleccion.x = newX;
+    this.seleccion.y = newY;
+    this.dragCurrentRect = { x: newX, y: newY, w, h };
+    this.dibujarSeleccion();
+  }
+
+  _redimensionarSeleccionConContenido(handle, x, y) {
+    if (!this.seleccion || !this.dragTempCanvas || !this.dragOriginalRect) return;
+    let { x: sx, y: sy, w, h } = this.dragOriginalRect;
+    const origX = sx, origY = sy, origW = w, origH = h;
+    switch (handle) {
+      case 'tl': sx = x; sy = y; w = origX + origW - x; h = origY + origH - y; break;
+      case 't':  sy = y; h = origY + origH - y; break;
+      case 'tr': w = x - origX; h = origY + origH - y; break;
+      case 'r':  w = x - origX; break;
+      case 'br': w = x - origX; h = y - origY; break;
+      case 'b':  h = y - origY; break;
+      case 'bl': sx = x; w = origX + origW - x; h = y - origY; break;
+      case 'l':  sx = x; w = origX + origW - x; break;
+      default: return;
+    }
+    if (w < 5) w = 5;
+    if (h < 5) h = 5;
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    this.pintarFondoEnRect(this.ctxT, origX, origY, origW, origH);
+    this.ctxT.drawImage(this.dragTempCanvas, sx, sy, w, h);
+    this.seleccion = { x: sx, y: sy, w, h };
+    this.dragCurrentRect = { x: sx, y: sy, w, h };
+    this.dibujarSeleccion();
+  }
+
+  _finalizarArrastreContenido() {
+    if (!this.dragTempCanvas || !this.dragOriginalRect) return;
+    const { x: origX, y: origY, w: origW, h: origH } = this.dragOriginalRect;
+    const { x: newX, y: newY, w: newW, h: newH } = this.seleccion;
+    this.ctxP.clearRect(origX, origY, origW, origH);
+    this.ctxP.drawImage(this.dragTempCanvas, newX, newY, newW, newH);
+    this.guardarEstado();
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+    this.dibujarSeleccion();
+  }
+
+  _addEvent(el, type, handler) {
+    el.addEventListener(type, handler);
+    if (type === 'pointerdown') {
+      el.addEventListener('touchstart', handler, { passive: false });
+    }
+    if (type === 'pointermove') {
+      window.addEventListener('touchmove', handler, { passive: false });
+      el.addEventListener('touchmove', handler, { passive: false });
+    }
+    if (type === 'pointerup') {
+      window.addEventListener('touchend', handler, { passive: false });
+      el.addEventListener('touchend', handler, { passive: false });
+    }
+  }
+
+  _removeEvent(el, type, handler) {
+    el.removeEventListener(type, handler);
+    if (type === 'pointerdown') {
+      el.removeEventListener('touchstart', handler);
+    }
+    if (type === 'pointermove') {
+      window.removeEventListener('touchmove', handler);
+      el.removeEventListener('touchmove', handler);
+    }
+    if (type === 'pointerup') {
+      window.removeEventListener('touchend', handler);
+      el.removeEventListener('touchend', handler);
+    }
+  }
+}
+
+// ======================================================================
+// BLOQUE 5 – SELECTION MANAGER CP (PRECISIÓN TÁCTIL)
+// ======================================================================
+class SelectionManagerCP {
+  constructor(opciones) {
+    this.canvasP = opciones.canvasPrincipal;
+    this.canvasT = opciones.canvasTemporal;
+    this.contenedor = opciones.contenedor;
+    this.obtenerColorFondo = opciones.obtenerColorFondo || (() => '#ffffff');
+    this.pintarFondoEnRect = opciones.pintarFondoEnRect || ((ctx, x, y, w, h) => {
+      ctx.save(); ctx.fillStyle = this.obtenerColorFondo(); ctx.fillRect(x, y, w, h); ctx.restore();
+    });
+    this.guardarEstado = opciones.guardarEstado || (() => {});
+    this.getTransform = opciones.getTransform || (() => ({ panX: 0, panY: 0, zoom: 1 }));
+
+    this.ctxP = this.canvasP.getContext('2d');
+    this.ctxT = this.canvasT.getContext('2d');
+    this.W = this.canvasP.width;
+    this.H = this.canvasP.height;
+
+    this.seleccion = null;
+    this.tipoOperacion = null;
+    this.activo = false;
+
+    this.isSelecting = false;
+    this.selectionDrag = null;
+    this.startX = 0;
+    this.startY = 0;
+
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+
+    this.panel = document.getElementById('panelSeleccionCP');
+    this.btnCopiar = document.getElementById('btnCopiarCP');
+    this.btnCortar = document.getElementById('btnCortarCP');
+    this.btnPegar = document.getElementById('btnPegarCP');
+    this.btnEliminar = document.getElementById('btnEliminarCP');
+    this.botonesEscalar = document.querySelectorAll('.btn-escalar');
+
+    this._onPointerDown = this._onPointerDown.bind(this);
+    this._onPointerMove = this._onPointerMove.bind(this);
+    this._onPointerUp = this._onPointerUp.bind(this);
+  }
+
+  activar() {
+    if (this.activo) return;
+    this.activo = true;
+    this._addEvent(this.contenedor, 'pointerdown', this._onPointerDown);
+    this._addEvent(window, 'pointermove', this._onPointerMove);
+    this._addEvent(window, 'pointerup', this._onPointerUp);
+    this.limpiarSeleccion();
+    console.log('🔍 Selección CP activada');
+  }
+
+  desactivar() {
+    if (!this.activo) return;
+    this.activo = false;
+    this._removeEvent(this.contenedor, 'pointerdown', this._onPointerDown);
+    this._removeEvent(window, 'pointermove', this._onPointerMove);
+    this._removeEvent(window, 'pointerup', this._onPointerUp);
+    this.limpiarSeleccion();
+    console.log('🔍 Selección CP desactivada');
+  }
+
+  limpiarSeleccion() {
+    this.seleccion = null;
+    this.isSelecting = false;
+    this.selectionDrag = null;
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+    this.tipoOperacion = null;
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    if (this.panel) this.panel.classList.remove('visible');
+    this.actualizarBotonesPanel();
+  }
+
+  actualizarBotonesPanel() {
+    const enOperacion = !!this.tipoOperacion;
+    [this.btnCopiar, this.btnCortar, this.btnEliminar].forEach(b => { if (b) b.disabled = enOperacion; });
+    this.botonesEscalar.forEach(b => b.disabled = !enOperacion);
+    if (this.btnPegar) this.btnPegar.disabled = !enOperacion;
+    if (this.btnCopiar) this.btnCopiar.classList.toggle('modo-copiar', this.tipoOperacion === 'copiar');
+    if (this.btnCortar) this.btnCortar.classList.toggle('modo-cortar', this.tipoOperacion === 'cortar');
+    this.canvasT.style.cursor = enOperacion ? 'move' : '';
+  }
+
+  _prepararOperacion(tipo) {
+    if (!this.seleccion || this.tipoOperacion) return;
+    let { x, y, w, h } = this.seleccion;
+    if (w < 0) { x += w; w = -w; }
+    if (h < 0) { y += h; h = -h; }
+    if (w < 2 || h < 2) return;
+    
+    this.seleccion = { x, y, w, h };
+    const imgData = this.ctxP.getImageData(x, y, w, h);
+    this.dragTempCanvas = document.createElement('canvas');
+    this.dragTempCanvas.width = w;
+    this.dragTempCanvas.height = h;
+    this.dragTempCanvas.getContext('2d').putImageData(imgData, 0, 0);
+    this.dragOriginalRect = { x, y, w, h };
+    this.dragCurrentRect = { x, y, w, h };
+    this.tipoOperacion = tipo;
+    this.actualizarBotonesPanel();
+    this.dibujarSeleccion();
+  }
+
+  copiar() { this._prepararOperacion('copiar'); }
+  cortar() { this._prepararOperacion('cortar'); }
+
+  escalar(factor) {
+    if (!this.tipoOperacion || !this.dragTempCanvas || !this.dragOriginalRect) return;
+    const { x, y } = this.dragCurrentRect;
+    const newW = this.dragOriginalRect.w * factor;
+    const newH = this.dragOriginalRect.h * factor;
+    this.dragCurrentRect = { x, y, w: newW, h: newH };
+    this.seleccion = { ...this.dragCurrentRect };
+    this.dibujarSeleccion();
+  }
+
+  pegar(callback) {
+    if (!this.tipoOperacion || !this.dragTempCanvas || !this.dragCurrentRect) {
+      if (callback) callback();
+      return;
+    }
+    if (this.tipoOperacion === 'cortar') {
+      const { x, y, w, h } = this.dragOriginalRect;
+      this.ctxP.clearRect(x, y, w, h);
+    }
+    const { x, y, w, h } = this.dragCurrentRect;
+    this.ctxP.drawImage(this.dragTempCanvas, x, y, w, h);
+    this.guardarEstado();
+    this.limpiarSeleccion();
+    if (callback) callback();
+  }
+
+  eliminar(callback) {
+    if (!this.seleccion || this.tipoOperacion) { if (callback) callback(); return; }
+    let { x, y, w, h } = this.seleccion;
+    if (w < 0) { x += w; w = -w; }
+    if (h < 0) { y += h; h = -h; }
+    this.ctxP.clearRect(x, y, w, h);
+    this.guardarEstado();
+    this.limpiarSeleccion();
+    if (callback) callback();
+  }
+
+  dibujarSeleccion() {
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    if (!this.seleccion) {
+      if (this.panel) this.panel.classList.remove('visible');
+      return;
+    }
+
+    if (this.tipoOperacion && this.dragTempCanvas && this.dragCurrentRect) {
+      const { x: ox, y: oy, w: ow, h: oh } = this.dragOriginalRect;
+      
+      // Si es "cortar", tapamos el original para que dé el efecto de que fue extraído.
+      // Si es "copiar", NO tapamos el original, permitiendo que se vea al 100% en el canvas principal.
+      if (this.tipoOperacion === 'cortar') {
+        this.pintarFondoEnRect(this.ctxT, ox, oy, ow, oh);
+      }
+      
+      // Dibujamos la "copia fantasma" (la que se mueve) al 50% de opacidad.
+      this.ctxT.save();
+      this.ctxT.globalAlpha = 0.5;
+      const { x, y, w, h } = this.dragCurrentRect;
+      this.ctxT.drawImage(this.dragTempCanvas, x, y, w, h);
+      this.ctxT.restore();
+    }
+
+    // Dibujamos el recuadro de selección punteado
+    const { x, y, w, h } = this.seleccion;
+    this.ctxT.save();
+    this.ctxT.setLineDash([6, 6]);
+    this.ctxT.strokeStyle = '#2c6b9e';
+    this.ctxT.lineWidth = 2;
+    this.ctxT.strokeRect(x, y, w, h);
+    this.ctxT.restore();
+
+    // Mostramos el panel de acciones si hay una selección válida
+    if (this.panel) {
+      this.panel.classList.add('visible');
+      this.panel.style.display = 'flex';
+      const rect = this.contenedor.getBoundingClientRect();
+      const scaleX = this.W / rect.width;
+      const scaleY = this.H / rect.height;
+      const px = (x + w/2) * scaleX + this.getTransform().panX * scaleX + rect.left;
+      const py = (y - 60) * scaleY + this.getTransform().panY * scaleY + rect.top;
+      const panelWidth = Math.min(280, window.innerWidth - 20);
+      const panelHeight = this.panel.offsetHeight || 50;
+      this.panel.style.left = Math.max(10, Math.min(px - panelWidth/2, window.innerWidth - panelWidth - 10)) + 'px';
+      this.panel.style.top = Math.max(10, Math.min(py, window.innerHeight - panelHeight - 10)) + 'px';
+    }
+    this.actualizarBotonesPanel();
+  }
+
+  _getCoords(e) {
+    const rect = this.contenedor.getBoundingClientRect();
+    const scaleX = this.W / rect.width;
+    const scaleY = this.H / rect.height;
+    let clientX, clientY;
+    if (e.touches) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+      e.preventDefault();
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    let x = (clientX - rect.left) * scaleX;
+    let y = (clientY - rect.top) * scaleY;
+    const transform = this.getTransform();
+    x = (x - transform.panX) / transform.zoom;
+    y = (y - transform.panY) / transform.zoom;
+    return { x, y };
+  }
+
+  _onPointerDown(e) {
+    if (!this.activo) return;
+    const { x, y } = this._getCoords(e);
+    if (this.seleccion) {
+      const dentroDeSeleccion = (
+        x >= this.seleccion.x && x <= this.seleccion.x + this.seleccion.w &&
+        y >= this.seleccion.y && y <= this.seleccion.y + this.seleccion.h
+      );
+      if (this.tipoOperacion) {
+        if (dentroDeSeleccion) {
+          this.selectionDrag = 'move';
+          this.startX = x;
+          this.startY = y;
+          return;
+        }
+        this.limpiarSeleccion();
+      } else if (dentroDeSeleccion) {
+        return;
+      } else {
+        this.limpiarSeleccion();
+      }
+    }
+    this.isSelecting = true;
+    this.startX = x;
+    this.startY = y;
+    this.seleccion = { x, y, w: 0, h: 0 };
+  }
+
+  _onPointerMove(e) {
+    if (!this.activo) return;
+    const { x, y } = this._getCoords(e);
+    if (this.isSelecting) {
+      const dx = x - this.startX;
+      const dy = y - this.startY;
+      this.seleccion.w = dx;
+      this.seleccion.h = dy;
+      this.dibujarSeleccion();
+      return;
+    }
+    if (this.selectionDrag === 'move') {
+      const dx = x - this.startX;
+      const dy = y - this.startY;
+      this._moverSeleccionConContenido(dx, dy);
+      this.startX = x;
+      this.startY = y;
+      return;
+    }
+  }
+
+  _onPointerUp(e) {
+    if (!this.activo) return;
+    if (this.isSelecting) {
+      this.isSelecting = false;
+      let { x, y, w, h } = this.seleccion;
+      if (w < 0) { x += w; w = -w; }
+      if (h < 0) { y += h; h = -h; }
+      if (w < 5 || h < 5) {
+        this.limpiarSeleccion();
+      } else {
+        this.seleccion = { x, y, w, h };
+        this.dibujarSeleccion();
+      }
+      return;
+    }
+    if (this.selectionDrag) {
+      this.selectionDrag = null;
+    }
+  }
+
+  _moverSeleccionConContenido(dx, dy) {
+    if (!this.dragTempCanvas || !this.dragCurrentRect) return;
+    const { w, h } = this.dragCurrentRect;
+    const newX = this.dragCurrentRect.x + dx;
+    const newY = this.dragCurrentRect.y + dy;
+    this.dragCurrentRect = { x: newX, y: newY, w, h };
+    this.seleccion = { ...this.dragCurrentRect };
+    this.dibujarSeleccion();
+  }
+
+  _addEvent(el, type, handler) {
+    el.addEventListener(type, handler);
+    if (type === 'pointerdown') {
+      el.addEventListener('touchstart', handler, { passive: false });
+    }
+    if (type === 'pointermove') {
+      window.addEventListener('touchmove', handler, { passive: false });
+      el.addEventListener('touchmove', handler, { passive: false });
+    }
+    if (type === 'pointerup') {
+      window.addEventListener('touchend', handler, { passive: false });
+      el.addEventListener('touchend', handler, { passive: false });
+    }
+  }
+
+  _removeEvent(el, type, handler) {
+    el.removeEventListener(type, handler);
+    if (type === 'pointerdown') {
+      el.removeEventListener('touchstart', handler);
+    }
+    if (type === 'pointermove') {
+      window.removeEventListener('touchmove', handler);
+      el.removeEventListener('touchmove', handler);
+    }
+    if (type === 'pointerup') {
+      window.removeEventListener('touchend', handler);
+      el.removeEventListener('touchend', handler);
+    }
+  }
+}
+
+// ======================================================================
+// BLOQUE 6 – UI (INTEGRACIÓN FINAL)
+// ======================================================================
+(function UI() {
+  const contenedor = Pizarra.getContenedor();
+  const toggleGrupo1 = document.getElementById('toggleGrupo1');
+  const toggleGrupo2 = document.getElementById('toggleGrupo2');
+  const grupo1 = document.getElementById('grupo1');
+  const grupo2 = document.getElementById('grupo2');
+
+  const btnLapiz = document.getElementById('btnLapiz');
+  const btnResaltador = document.getElementById('btnResaltador');
+  const btnLinea = document.getElementById('btnLinea');
+  const btnRectangulo = document.getElementById('btnRectangulo');
+  const btnFondo = document.getElementById('btnFondo');
+  const btnGrid = document.getElementById('btnGrid');
+  const btnMover = document.getElementById('btnMover');
+  const btnZoomIn = document.getElementById('btnZoomIn');
+  const btnZoomOut = document.getElementById('btnZoomOut');
+  const btnRestablecerVista = document.getElementById('btnRestablecerVista');
+  const btnLupa = document.getElementById('btnLupa');
+  const lupaOverlay = document.getElementById('lupaOverlay');
+  const lupaCanvas = document.getElementById('lupaCanvas');
+  const ctxLupa = lupaCanvas.getContext('2d');
+  const btnNeutro = document.getElementById('btnNeutro');
+  const btnDeshacer = document.getElementById('btnDeshacer');
+  const btnRehacer = document.getElementById('btnRehacer');
+  const btnCP = document.getElementById('btnCP');
+  const btnImprimir = document.getElementById('btnImprimir');
+  const btnToggleBarraSuperior = document.getElementById('btnToggleBarraSuperior');
+  const iconosBarraSuperior = document.getElementById('iconosBarraSuperior');
+  const separadorToggle = document.getElementById('separadorToggle');
+  const btnPantallaCompleta = document.getElementById('btnPantallaCompleta');
+  const btnActualizarMarcador = document.getElementById('btnActualizarMarcador');
+  const btnMoverIzquierda = document.getElementById('btnMoverIzquierda');
+  const btnMoverDerecha = document.getElementById('btnMoverDerecha');
+  const btnMoverArriba = document.getElementById('btnMoverArriba');
+  const btnMoverAbajo = document.getElementById('btnMoverAbajo');
+  const canvasMarcador = document.getElementById('canvasMarcador');
+  const ctxMarcador = canvasMarcador.getContext('2d');
+  const btnGuardarCuaderno = document.getElementById('btnGuardarCuaderno');
+  const btnGuardarComoCuaderno = document.getElementById('btnGuardarComoCuaderno');
+  const btnAbrirCuaderno = document.getElementById('btnAbrirCuaderno');
+  const inputAbrirCuaderno = document.getElementById('inputAbrirCuaderno');
+  const btnImportarPDF = document.getElementById('btnImportarPDF');
+  const inputImportarPDF = document.getElementById('inputImportarPDF');
+  const interruptorFondoImagen = document.getElementById('interruptorFondoImagen');
+  const checkFondoImagen = document.getElementById('checkFondoImagen');
+  const btnPegarImagen = document.getElementById('btnPegarImagen');
+  const barraPestanas = document.getElementById('barraPestanas');
+  const btnLapizTemporal = document.getElementById('btnLapizTemporal');
+  const btnBorrarTemporal = document.getElementById('btnBorrarTemporal');
+  const panelLapizTemporal = document.getElementById('panelLapizTemporal');
+  const coloresLapizTemporal = document.querySelectorAll('#coloresLapizTemporal .color-swatch');
+  const barraLateral = document.getElementById('barraLateral');
+
+  const panelLapiz = document.getElementById('panelLapiz');
+  const panelResaltador = document.getElementById('panelResaltador');
+  const btnGoma = document.getElementById('btnGoma');
+  const panelGoma = document.getElementById('panelGoma');
+  const panelFondo = document.getElementById('panelFondo');
+
+  const btnCopiarCP = document.getElementById('btnCopiarCP');
+  const btnCortarCP = document.getElementById('btnCortarCP');
+  const btnPegarCP = document.getElementById('btnPegarCP');
+  const btnEliminarCP = document.getElementById('btnEliminarCP');
+  const botonesEscalar = document.querySelectorAll('.btn-escalar');
+
+  const colorSwatchesLapiz = document.querySelectorAll('#coloresLapiz .color-swatch');
+  const grosorBtnsLapiz = document.querySelectorAll('#grosorLapiz .grosor-btn');
+  const colorSwatchesResaltador = document.querySelectorAll('#coloresResaltador .color-swatch');
+  const grosorBtnsResaltador = document.querySelectorAll('#grosorResaltador .grosor-btn');
+  const grosorBtnsGoma = document.querySelectorAll('#grosorGomaGrupo .grosor-btn');
+  const swatchesFondo = document.querySelectorAll('#coloresFondo .color-swatch');
+
+  function pintarFondoRealEnRect(ctx, x, y, w, h) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.fillStyle = Pizarra.getColorFondo() || '#ffffff';
+    ctx.fillRect(x, y, w, h);
+    if (Pizarra.tieneFondoImagenActivo()) {
+      ctx.drawImage(Pizarra.getCanvasImagenFondo(), 0, 0);
+    }
+    ctx.restore();
+  }
+
+  const selectorCP = new SelectionManagerCP({
+    canvasPrincipal: Pizarra.getCanvasPrincipal(),
+    canvasTemporal: Pizarra.getCanvasTemporal(),
+    contenedor: Pizarra.getContenedor(),
+    obtenerColorFondo: Pizarra.getColorFondo,
+    pintarFondoEnRect: pintarFondoRealEnRect,
+    guardarEstado: Pizarra.guardarEstado,
+    getTransform: Pizarra.getTransform,
+  });
+
+  let grupo1Contraido = false, grupo2Contraido = false;
+  toggleGrupo1.addEventListener('click', function(e) {
+    e.stopPropagation();
+    grupo1Contraido = !grupo1Contraido;
+    grupo1.classList.toggle('contraido', grupo1Contraido);
+    this.querySelector('i:first-child').className = grupo1Contraido ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
+  });
+  toggleGrupo1.addEventListener('touchstart', function(e) { e.preventDefault(); this.click(); }, { passive: false });
+  toggleGrupo2.addEventListener('click', function(e) {
+    e.stopPropagation();
+    grupo2Contraido = !grupo2Contraido;
+    grupo2.classList.toggle('contraido', grupo2Contraido);
+    this.querySelector('i:first-child').className = grupo2Contraido ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
+  });
+  toggleGrupo2.addEventListener('touchstart', function(e) { e.preventDefault(); this.click(); }, { passive: false });
+
+  function cerrarPaneles() {
+    document.querySelectorAll('.floating-panel').forEach(p => {
+      if (p.id === 'panelSeleccionCP' && selectorCP.activo && selectorCP.seleccion) return;
+      p.classList.remove('visible');
+      p.style.display = 'none';
+    });
+  }
+
+  function posicionarPanel(btn, panel) {
+    const rect = btn.getBoundingClientRect();
+    let left = rect.right + 8;
+    let top = rect.top + (rect.height / 2) - (panel.offsetHeight / 2);
+    if (left + panel.offsetWidth > window.innerWidth) left = rect.left - panel.offsetWidth - 8;
+    if (top < 10) top = 10;
+    if (top + panel.offsetHeight > window.innerHeight - 10) top = window.innerHeight - panel.offsetHeight - 10;
+    panel.style.left = left + 'px';
+    panel.style.top = top + 'px';
+  }
+
+  function togglePanel(btn, panel) {
+    const isVisible = panel.classList.contains('visible');
+    cerrarPaneles();
+    if (!isVisible) {
+      panel.classList.add('visible');
+      panel.style.display = 'flex';
+      posicionarPanel(btn, panel);
+    }
+  }
+
+  function setTool(tool, btn) {
+    if (tool === 'cp') {
+      const isActive = btn.classList.contains('activo');
+      if (isActive) {
+        selectorCP.desactivar();
+        btn.classList.remove('activo');
+        setTool('lapiz', btnLapiz);
+      } else {
+        document.querySelectorAll('.barra-lateral .btn-icon[data-herramienta]').forEach(b => b.classList.remove('activo'));
+        btnLapiz.classList.remove('activo');
+        btn.classList.add('activo');
+        Pizarra.setHerramienta('cp', 'principal');
+        selectorCP.activar();
+        cerrarPaneles();
+      }
+      return;
+    }
+
+    if (selectorCP.activo) {
+      selectorCP.desactivar();
+      btnCP.classList.remove('activo');
+    }
+
+    if (tool === 'lapiz' && btnLapiz.classList.contains('activo')) {
+      togglePanel(btnLapiz, panelLapiz);
+      return;
+    }
+    if (tool === 'resaltador' && btnResaltador.classList.contains('activo')) {
+      togglePanel(btnResaltador, panelResaltador);
+      return;
+    }
+    if (tool === 'goma' && btnGoma.classList.contains('activo')) {
+      togglePanel(btnGoma, panelGoma);
+      return;
+    }
+
+    Pizarra.setHerramienta(tool, 'principal');
+    document.querySelectorAll('.barra-lateral .btn-icon[data-herramienta]').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+    cerrarPaneles();
+
+    if (tool === 'lapiz') {
+      panelLapiz.classList.add('visible');
+      panelLapiz.style.display = 'flex';
+      posicionarPanel(btnLapiz, panelLapiz);
+    } else if (tool === 'resaltador') {
+      panelResaltador.classList.add('visible');
+      panelResaltador.style.display = 'flex';
+      posicionarPanel(btnResaltador, panelResaltador);
+    } else if (tool === 'goma') {
+      panelGoma.classList.add('visible');
+      panelGoma.style.display = 'flex';
+      posicionarPanel(btnGoma, panelGoma);
+    } else if (tool === 'fondo') {
+      panelFondo.classList.add('visible');
+      panelFondo.style.display = 'flex';
+      posicionarPanel(btnFondo, panelFondo);
+    }
+    Pizarra.actualizarBotonesHistorial();
+  }
+
+  function ProcesoActivarLapizTemporal() {
+    const isActive = btnLapizTemporal.classList.contains('activo');
+    if (isActive) {
+      togglePanel(btnLapizTemporal, panelLapizTemporal);
+      return;
+    }
+    if (selectorCP.activo) { selectorCP.desactivar(); btnCP.classList.remove('activo'); }
+    document.querySelectorAll('.barra-lateral .btn-icon[data-herramienta]').forEach(b => b.classList.remove('activo'));
+    cerrarPaneles();
+
+    Pizarra.setHerramienta('lapizTemporal', 'temporal');
+    btnLapizTemporal.classList.add('activo');
+    panelLapizTemporal.classList.add('visible');
+    panelLapizTemporal.style.display = 'flex';
+    posicionarPanel(btnLapizTemporal, panelLapizTemporal);
+  }
+
+  function ProcesoLimpiarLapizTemporal() {
+    Pizarra.limpiarTemporal();
+  }
+
+  function desactivarVisualLapizTemporal() {
+    if (btnLapizTemporal.classList.contains('activo')) {
+      btnLapizTemporal.classList.remove('activo');
+      panelLapizTemporal.classList.remove('visible');
+      panelLapizTemporal.style.display = 'none';
+    }
+  }
+
+  function bindButton(btn, handler) {
+    btn.addEventListener('click', handler);
+    btn.addEventListener('touchstart', function(e) { e.preventDefault(); this.click(); }, { passive: false });
+  }
+
+  bindButton(btnLapiz, () => setTool('lapiz', btnLapiz));
+  bindButton(btnResaltador, () => setTool('resaltador', btnResaltador));
+  bindButton(btnGoma, () => setTool('goma', btnGoma));
+  bindButton(btnLinea, () => setTool('linea', btnLinea));
+  bindButton(btnRectangulo, () => setTool('rectangulo', btnRectangulo));
+  bindButton(btnCP, () => setTool('cp', btnCP));
+  bindButton(btnFondo, () => setTool('fondo', btnFondo));
+  bindButton(btnGrid, () => { const est = Pizarra.toggleGrid(); btnGrid.classList.toggle('activo', est); });
+  bindButton(btnMover, () => { if (btnMover.classList.contains('activo')) setTool('lapiz', btnLapiz); else setTool('mover', btnMover); });
+  bindButton(btnZoomIn, () => { Pizarra.zoomIn(); actualizarIndicadorZoom(); });
+  bindButton(btnZoomOut, () => { Pizarra.zoomOut(); actualizarIndicadorZoom(); });
+
+  let vistaGuardadaAntesDeReset = null;
+  function ProcesoRestablecerVista() {
+    if (vistaGuardadaAntesDeReset === null) {
+      vistaGuardadaAntesDeReset = Pizarra.getTransform();
+      Pizarra.setTransformCompleta(1, 0, 0);
+      btnRestablecerVista.classList.add('activo');
+      btnRestablecerVista.title = 'Volver a la vista anterior';
+    } else {
+      const v = vistaGuardadaAntesDeReset;
+      Pizarra.setTransformCompleta(v.zoom, v.panX, v.panY);
+      vistaGuardadaAntesDeReset = null;
+      btnRestablecerVista.classList.remove('activo');
+      btnRestablecerVista.title = 'Restablecer vista al tamaño inicial';
+    }
+    actualizarIndicadorZoom();
+  }
+  bindButton(btnRestablecerVista, () => ProcesoRestablecerVista());
+  bindButton(btnDeshacer, () => { Pizarra.deshacer(); Pizarra.actualizarBotonesHistorial(); });
+  bindButton(btnRehacer, () => { Pizarra.rehacer(); Pizarra.actualizarBotonesHistorial(); });
+  bindButton(btnImprimir, () => ProcesoImprimirPizarra());
+  bindButton(btnLapizTemporal, () => ProcesoActivarLapizTemporal());
+  bindButton(btnBorrarTemporal, () => ProcesoLimpiarLapizTemporal());
+
+  barraLateral.addEventListener('click', e => {
+    if (e.target.closest('.btn-icon')) {
+      Pizarra.limpiarTemporal();
+      desactivarVisualLapizTemporal();
+    }
+  });
+
+  coloresLapizTemporal.forEach(sw => {
+    sw.addEventListener('click', e => {
+      e.stopPropagation();
+      Pizarra.setColorTemporal(sw.dataset.color);
+      coloresLapizTemporal.forEach(s => s.classList.remove('seleccionado'));
+      sw.classList.add('seleccionado');
+      cerrarPaneles();
+    });
+    sw.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); sw.click(); }, { passive: false });
+  });
+
+  function bindActionCP(btn, actionFn) {
+    btn.addEventListener('pointerdown', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (btn.disabled) return;
+      actionFn();
+    });
+    btn.addEventListener('touchstart', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (btn.disabled) return;
+      actionFn();
+    }, { passive: false });
+  }
+
+  bindActionCP(btnCopiarCP, () => selectorCP.copiar());
+  bindActionCP(btnCortarCP, () => selectorCP.cortar());
+  bindActionCP(btnPegarCP, () => {
+    selectorCP.pegar(() => { setTool('lapiz', btnLapiz); });
+  });
+  bindActionCP(btnEliminarCP, () => {
+    selectorCP.eliminar(() => { setTool('lapiz', btnLapiz); });
+  });
+  botonesEscalar.forEach(btn => {
+    bindActionCP(btn, () => selectorCP.escalar(parseFloat(btn.dataset.factor)));
+  });
+
+  colorSwatchesLapiz.forEach(sw => {
+    sw.addEventListener('click', e => { e.stopPropagation(); Pizarra.setColor(sw.dataset.color); colorSwatchesLapiz.forEach(s => s.classList.remove('seleccionado')); sw.classList.add('seleccionado'); cerrarPaneles(); });
+    sw.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); sw.click(); }, { passive: false });
+  });
+  grosorBtnsLapiz.forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); Pizarra.setGrosor(btn.dataset.size, 'principal'); grosorBtnsLapiz.forEach(b => b.classList.remove('seleccionado')); btn.classList.add('seleccionado'); cerrarPaneles(); });
+    btn.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); btn.click(); }, { passive: false });
+  });
+  colorSwatchesResaltador.forEach(sw => {
+    sw.addEventListener('click', e => { e.stopPropagation(); Pizarra.setResaltadorColor(sw.dataset.color); colorSwatchesResaltador.forEach(s => s.classList.remove('seleccionado')); sw.classList.add('seleccionado'); cerrarPaneles(); });
+    sw.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); sw.click(); }, { passive: false });
+  });
+  grosorBtnsResaltador.forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); Pizarra.setResaltadorGrosor(btn.dataset.size); grosorBtnsResaltador.forEach(b => b.classList.remove('seleccionado')); btn.classList.add('seleccionado'); cerrarPaneles(); });
+    btn.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); btn.click(); }, { passive: false });
+  });
+  grosorBtnsGoma.forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); Pizarra.setGrosorGoma(btn.dataset.size); grosorBtnsGoma.forEach(b => b.classList.remove('seleccionado')); btn.classList.add('seleccionado'); cerrarPaneles(); });
+    btn.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); btn.click(); }, { passive: false });
+  });
+  swatchesFondo.forEach(sw => {
+    sw.addEventListener('click', e => { e.stopPropagation(); Pizarra.setFondo(sw.dataset.color); swatchesFondo.forEach(s => s.classList.remove('seleccionado')); sw.classList.add('seleccionado'); cerrarPaneles(); });
+    sw.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); sw.click(); }, { passive: false });
+  });
+
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.floating-panel') && !e.target.closest('.btn-icon')) {
+      cerrarPaneles();
+    }
+  });
+
+  // Cada página guarda su dibujo como un lienzo en memoria (_lienzo). El PNG (dibujo)
+  // solo se genera cuando hace falta: al guardar el cuaderno o al descargarlo.
+  // Así cambiar de página ya no codifica ni decodifica una imagen.
+  const MAX_LIENZOS_EN_MEMORIA = 6;
+  let liberacionProgramada = false;
+
+  function ProcesoGuardarPaginaActual() {
+    const p = paginas[paginaActivaIndex];
+    if (!p) return;
+    const origen = Pizarra.getCanvasPrincipal();
+    if (!p._lienzo) {
+      p._lienzo = document.createElement('canvas');
+      p._lienzo.width = origen.width;
+      p._lienzo.height = origen.height;
+    }
+    const cx = p._lienzo.getContext('2d');
+    cx.clearRect(0, 0, origen.width, origen.height);
+    cx.drawImage(origen, 0, 0);
+    p._sucio = true;
+    p._uso = Date.now();
+    p.fondo = Pizarra.getColorFondo();
+    ProcesoProgramarLiberacionLienzos();
+  }
+
+  // Devuelve el dibujo de la página como PNG (lo genera solo si cambió).
+  function ProcesoDibujoDeLaPagina(p) {
+    if (p._lienzo && p._sucio) {
+      p.dibujo = p._lienzo.toDataURL('image/png');
+      p._sucio = false;
+    }
+    return p.dibujo || null;
+  }
+
+  // En cuadernos largos se limita la memoria: las páginas menos usadas pasan a PNG en un momento libre.
+  function ProcesoProgramarLiberacionLienzos() {
+    if (liberacionProgramada) return;
+    liberacionProgramada = true;
+    const tarea = () => {
+      liberacionProgramada = false;
+      const activa = paginas[paginaActivaIndex];
+      paginas
+        .filter(p => p._lienzo && p !== activa)
+        .sort((a, b) => (b._uso || 0) - (a._uso || 0))
+        .slice(MAX_LIENZOS_EN_MEMORIA - 1)
+        .forEach(p => { ProcesoDibujoDeLaPagina(p); p._lienzo = null; });
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(tarea, { timeout: 3000 });
+    else setTimeout(tarea, 500);
+  }
+
+  function ProcesoImprimirPizarra() {
+    ProcesoGuardarPaginaActual();
+    const anchoCanvas = Pizarra.W;
+    const altoCanvas = Pizarra.H;
+    const fecha = new Date().toLocaleDateString('es-EC', { year: 'numeric', month: 'long', day: 'numeric' });
+    const totalPaginas = paginas.length;
+
+    const ventana = window.open('', '_blank');
+    if (!ventana) {
+      alert('El navegador bloqueó la ventana de impresión. Por favor habilita las ventanas emergentes.');
+      return;
+    }
+
+    const hojasHtml = new Array(totalPaginas);
+    let hojasListas = 0;
+
+    function escribirVentanaSiListo() {
+      if (hojasListas < totalPaginas) return;
+
+      ventana.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8">
+          <title>Impresión · Cuaderno Pizarra</title>
+          <style>
+            @page { size: landscape; margin: 12mm; }
+            * { margin:0; padding:0; box-sizing:border-box; }
+            body {
+              font-family: 'Segoe UI', Arial, sans-serif;
+              display:flex;
+              flex-direction:column;
+              align-items:center;
+              padding: 20px;
+            }
+            .hoja {
+              width: 100%;
+              max-width: 1200px;
+              margin-bottom: 20px;
+            }
+            .encabezado {
+              display:flex;
+              justify-content:space-between;
+              align-items:center;
+              border-bottom: 2px solid #1a2634;
+              padding-bottom: 8px;
+              margin-bottom: 14px;
+            }
+            .encabezado h1 {
+              font-size: 16px;
+              color:#1a2634;
+              font-weight:600;
+            }
+            .encabezado span {
+              font-size: 12px;
+              color:#6a7a8a;
+            }
+            .imagen-pizarra {
+              width: 100%;
+              border: 1px solid #d0d7e2;
+              border-radius: 8px;
+              display:block;
+            }
+            .pie {
+              margin-top: 14px;
+              text-align:center;
+              font-size: 11px;
+              color:#8a97a6;
+              letter-spacing: 0.02em;
+            }
+            @media print {
+              body { padding: 0; }
+              .encabezado, .pie { color:#000 !important; }
+              .hoja { margin-bottom: 0; }
+            }
+          </style>
+        </head>
+        <body>
+          ${hojasHtml.join('\n')}
+          <script>
+            window.onload = function() {
+              window.focus();
+              window.print();
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      ventana.document.close();
+    }
+
+    paginas.forEach((pagina, index) => {
+      const canvasExport = document.createElement('canvas');
+      canvasExport.width = anchoCanvas;
+      canvasExport.height = altoCanvas;
+      const ctxExport = canvasExport.getContext('2d');
+      ctxExport.fillStyle = pagina.fondo || '#ffffff';
+      ctxExport.fillRect(0, 0, anchoCanvas, altoCanvas);
+
+      const construirHoja = () => {
+        const imagenDataUrl = canvasExport.toDataURL('image/png');
+        const esUltima = index === totalPaginas - 1;
+        hojasHtml[index] = `
+          <div class="hoja" style="${esUltima ? '' : 'page-break-after: always;'}">
+            <div class="encabezado">
+              <h1>Pizarra Digital — ${pagina.nombre}</h1>
+              <span>${fecha} · Pág. ${index + 1} de ${totalPaginas}</span>
+            </div>
+            <img class="imagen-pizarra" src="${imagenDataUrl}" alt="Contenido de ${pagina.nombre}">
+            <div class="pie">https://sites.google.com/view/pizarron-job/inicio</div>
+          </div>
+        `;
+        hojasListas++;
+        escribirVentanaSiListo();
+      };
+
+      const dibujarContenidoYTerminar = () => {
+        if (pagina._lienzo) {
+          ctxExport.drawImage(pagina._lienzo, 0, 0);
+          construirHoja();
+        } else if (pagina.dibujo) {
+          const img = new Image();
+          img.onload = () => { ctxExport.drawImage(img, 0, 0); construirHoja(); };
+          img.src = pagina.dibujo;
+        } else {
+          construirHoja();
+        }
+      };
+
+      if (pagina.fondoImagen && mostrarFondoImagenGlobal) {
+        const imgFondo = new Image();
+        imgFondo.onload = () => { ctxExport.drawImage(imgFondo, 0, 0); dibujarContenidoYTerminar(); };
+        imgFondo.src = pagina.fondoImagen;
+      } else {
+        dibujarContenidoYTerminar();
+      }
+    });
+  }
+
+  let paginas = [];
+  let paginaActivaIndex = 0;
+  let contadorPaginas = 0;
+  let mostrarFondoImagenGlobal = true;
+
+  function crearPaginaVacia(nombre) {
+    contadorPaginas++;
+    return {
+      nombre: nombre || ('Pág. ' + contadorPaginas),
+      fondo: '#d9e8f5',
+      dibujo: null,
+      fondoImagen: null,
+      _lienzo: null,
+      _sucio: false,
+      _uso: 0
+    };
+  }
+
+  function actualizarSwatchFondoSeleccionado(color) {
+    const c = (color || '#ffffff').toLowerCase();
+    swatchesFondo.forEach(s => s.classList.toggle('seleccionado', s.dataset.color.toLowerCase() === c));
+  }
+
+  function actualizarBotonInterruptorFondoImagen() {
+    const pagina = paginas[paginaActivaIndex];
+    const tieneImagen = !!(pagina && pagina.fondoImagen);
+    interruptorFondoImagen.classList.toggle('deshabilitado', !tieneImagen);
+    interruptorFondoImagen.title = tieneImagen
+      ? 'Mostrar u ocultar el fondo importado en esta página'
+      : 'Esta página no tiene un fondo importado';
+    checkFondoImagen.checked = mostrarFondoImagenGlobal;
+  }
+
+  function ProcesoCargarPagina(index) {
+    const pagina = paginas[index];
+    if (!pagina) return;
+    paginaActivaIndex = index;
+
+    Pizarra.setFondo(pagina.fondo || '#ffffff');
+    actualizarSwatchFondoSeleccionado(pagina.fondo || '#ffffff');
+    Pizarra.setFondoImagen(pagina.fondoImagen || null);
+    Pizarra.mostrarFondoImagen(mostrarFondoImagenGlobal);
+    actualizarBotonInterruptorFondoImagen();
+
+    Pizarra.limpiarTemporal();
+    desactivarVisualLapizTemporal();
+
+    const canvasP = Pizarra.getCanvasPrincipal();
+    const ctxDeCarga = canvasP.getContext('2d');
+    ctxDeCarga.clearRect(0, 0, canvasP.width, canvasP.height);
+
+    if (pagina._lienzo) {
+      ctxDeCarga.drawImage(pagina._lienzo, 0, 0);
+      Pizarra.inicializarHistorial();
+    } else if (pagina.dibujo) {
+      const img = new Image();
+      img.onload = () => {
+        ctxDeCarga.drawImage(img, 0, 0);
+        Pizarra.inicializarHistorial();
+      };
+      img.src = pagina.dibujo;
+    } else {
+      Pizarra.inicializarHistorial();
+    }
+
+    RenderizarPestanas();
+  }
+
+  function ProcesoCambiarPagina(index) {
+    if (index === paginaActivaIndex) return;
+    ProcesoGuardarPaginaActual();
+    ProcesoCargarPagina(index);
+  }
+
+  function ProcesoNuevaPagina() {
+    ProcesoGuardarPaginaActual();
+    paginas.push(crearPaginaVacia());
+    ProcesoCargarPagina(paginas.length - 1);
+  }
+
+  function ProcesoEliminarPagina(index, evento) {
+    if (evento) evento.stopPropagation();
+    if (paginas.length <= 1) {
+      alert('El cuaderno debe tener al menos una página.');
+      return;
+    }
+    const nombre = paginas[index].nombre;
+    if (!confirm(`¿Eliminar "${nombre}"? Esta acción no se puede deshacer.`)) return;
+
+    paginas.splice(index, 1);
+
+    if (paginaActivaIndex === index) {
+      ProcesoCargarPagina(Math.max(0, index - 1));
+    } else {
+      if (paginaActivaIndex > index) paginaActivaIndex--;
+      RenderizarPestanas();
+    }
+  }
+
+  function RenderizarPestanas() {
+    barraPestanas.innerHTML = '';
+    paginas.forEach((pagina, i) => {
+      const tab = document.createElement('div');
+      tab.className = 'pestana' + (i === paginaActivaIndex ? ' activa' : '');
+      tab.innerHTML = `<span>${pagina.nombre}</span><span class="cerrar-pestana" title="Eliminar página">&times;</span>`;
+      tab.addEventListener('click', () => ProcesoCambiarPagina(i));
+      tab.querySelector('.cerrar-pestana').addEventListener('click', (e) => ProcesoEliminarPagina(i, e));
+      barraPestanas.appendChild(tab);
+    });
+
+    const btnNueva = document.createElement('div');
+    btnNueva.className = 'btn-nueva-pestana';
+    btnNueva.title = 'Nueva página';
+    btnNueva.innerHTML = '<i class="fas fa-plus"></i>';
+    btnNueva.addEventListener('click', () => ProcesoNuevaPagina());
+    barraPestanas.appendChild(btnNueva);
+  }
+
+  // --- LÓGICA DE GUARDADO Y APERTURA MEJORADA ---
+  let handleArchivoActual = null;
+  let nombreArchivoActual = null;
+
+  function ConstruirDatosCuaderno() {
+    ProcesoGuardarPaginaActual();
+    return {
+      tipo: 'cuaderno-pizarra-jb',
+      version: 1,
+      autor: 'Mat. Edgar Johni Bustamante Romero, Ph.D.',
+      fecha: new Date().toISOString(),
+      paginaActivaIndex,
+      paginas: paginas.map(p => ({ nombre: p.nombre, fondo: p.fondo, dibujo: ProcesoDibujoDeLaPagina(p), fondoImagen: p.fondoImagen || null }))
+    };
+  }
+
+  function NombreSugeridoCuaderno() {
+    const marca = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    return `cuaderno-pizarra-${marca}.job`;
+  }
+
+  function DescargarComoArchivo(contenidoStr, nombreArchivo) {
+    const blob = new Blob([contenidoStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombreArchivo;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  async function EscribirEnHandle(handle, contenidoStr) {
+    const permiso = await handle.requestPermission({ mode: 'readwrite' });
+    if (permiso !== 'granted') throw new Error('Permiso de escritura denegado.');
+    const writable = await handle.createWritable();
+    await writable.write(contenidoStr);
+    await writable.close();
+  }
+
+  async function ProcesoGuardarCuaderno() {
+    const contenidoStr = JSON.stringify(ConstruirDatosCuaderno());
+    if (handleArchivoActual) {
+      try {
+        await EscribirEnHandle(handleArchivoActual, contenidoStr);
+        return; // Guardado silencioso exitoso
+      } catch (err) {
+        console.error('❌ No se pudo sobrescribir el archivo actual:', err);
+        alert('No se pudo guardar sobre el archivo actual. Se abrirá "Guardar como" para elegir dónde guardarlo.');
+      }
+    }
+    // Si no hay handle (ej. en APK o primer guardado), procede a "Guardar como"
+    await ProcesoGuardarComoCuaderno();
+  }
+
+  async function ProcesoGuardarComoCuaderno() {
+    const contenidoStr = JSON.stringify(ConstruirDatosCuaderno());
+    const nombreSugerido = nombreArchivoActual || NombreSugeridoCuaderno();
+
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: nombreSugerido,
+          types: [{ description: 'Cuaderno Pizarrón JoB', accept: { 'application/json': ['.job'] } }]
+        });
+        await EscribirEnHandle(handle, contenidoStr);
+        handleArchivoActual = handle;
+        nombreArchivoActual = handle.name;
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.error('❌ Error al guardar con selector de archivos:', err);
+      }
+    }
+    // Fallback para APK o navegadores sin File System Access API
+    DescargarComoArchivo(contenidoStr, nombreSugerido);
+  }
+
+  function CargarDatosCuadernoEnPizarra(datos) {
+    if (!datos || !Array.isArray(datos.paginas) || datos.paginas.length === 0) {
+      alert('El archivo no parece un cuaderno válido de esta pizarra.');
+      return false;
+    }
+    paginas = datos.paginas.map((p, i) => ({
+      nombre: p.nombre || ('Pág. ' + (i + 1)),
+      fondo: p.fondo || '#ffffff',
+      dibujo: p.dibujo || null,
+      fondoImagen: p.fondoImagen || null,
+      _lienzo: null,
+      _sucio: false,
+      _uso: 0
+    }));
+    contadorPaginas = paginas.length;
+    const indiceInicial = Number.isInteger(datos.paginaActivaIndex)
+      ? Math.min(Math.max(datos.paginaActivaIndex, 0), paginas.length - 1)
+      : 0;
+    ProcesoCargarPagina(indiceInicial);
+    return true;
+  }
+
+  function ProcesoAbrirCuaderno(file) {
+    if (!file) return;
+    const lector = new FileReader();
+    lector.onload = (e) => {
+      try {
+        let texto = e.target.result;
+        // Prevención si el usuario intenta abrir un HTML por error
+        if (texto.trim().startsWith('<')) {
+          throw new Error('El archivo parece ser HTML, no un cuaderno (.job).');
+        }
+        const datos = JSON.parse(texto);
+        if (CargarDatosCuadernoEnPizarra(datos)) {
+          nombreArchivoActual = file.name; // Guardamos el nombre para futuros "Guardar" rápidos
+        }
+      } catch (err) {
+        console.error('❌ Error al leer el archivo:', err);
+        alert('No se pudo abrir el cuaderno. El archivo está dañado o no tiene el formato correcto.\n\nDetalle: ' + err.message);
+      }
+    };
+    lector.onerror = () => {
+      alert('Error de lectura de archivos. Puede que el archivo esté en uso o no tengas permisos.');
+    };
+    lector.readAsText(file);
+  }
+
+  async function ProcesoAbrirCuadernoConSelector() {
+    if (typeof window.showOpenFilePicker === 'function') {
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'Cuaderno Pizarrón JoB', accept: { 'application/json': ['.job', '.json'] } }],
+          multiple: false
+        });
+        const file = await handle.getFile();
+        const texto = await file.text();
+        const datos = JSON.parse(texto);
+        if (CargarDatosCuadernoEnPizarra(datos)) {
+          handleArchivoActual = handle;
+          nombreArchivoActual = handle.name;
+        }
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.error('❌ Error al abrir con selector de archivos:', err);
+        alert('No se pudo abrir el cuaderno: ' + err.message);
+        return;
+      }
+    }
+    inputAbrirCuaderno.click();
+  }
+
+  bindButton(btnGuardarCuaderno, () => ProcesoGuardarCuaderno());
+  bindButton(btnGuardarComoCuaderno, () => ProcesoGuardarComoCuaderno());
+  bindButton(btnAbrirCuaderno, () => ProcesoAbrirCuadernoConSelector());
+  
+  inputAbrirCuaderno.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      handleArchivoActual = null; // En inputs clásicos no hay handle
+      ProcesoAbrirCuaderno(file);
+    }
+    inputAbrirCuaderno.value = '';
+  });
+
+  (function ProcesoAutoAbrirDesdePortafolio() {
+    const parametros = new URLSearchParams(window.location.search);
+    const jobUrl = parametros.get('jobUrl');
+    const jobName = parametros.get('jobName');
+    if (!jobUrl) return;
+
+    const urlProxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(jobUrl);
+
+    fetch(urlProxy)
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' - ' + res.statusText);
+        return res.text();
+      })
+      .then((texto) => {
+        const datos = JSON.parse(texto);
+        const cargado = CargarDatosCuadernoEnPizarra(datos);
+        if (cargado) {
+          handleArchivoActual = null;
+          nombreArchivoActual = jobName || 'cuaderno.job';
+        }
+      })
+      .catch((err) => {
+        console.error('❌ Error al abrir archivo enviado desde el Portafolio Pizarrón JoB:', err);
+        alert('No se pudo abrir el archivo "' + (jobName || '') + '" enviado desde el Portafolio. Intenta abrirlo manualmente con el botón "Abrir cuaderno".');
+      })
+      .finally(() => {
+        const urlLimpia = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, document.title, urlLimpia);
+      });
+  })();
+
+  // pdf.js se descarga solo la primera vez que se usa (no retrasa la apertura de la pizarra)
+  const URL_PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  const URL_PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  let promesaPdfJs = null;
+  function cargarPdfJs() {
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = URL_PDFJS_WORKER;
+      return Promise.resolve();
+    }
+    if (promesaPdfJs) return promesaPdfJs;
+    promesaPdfJs = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = URL_PDFJS;
+      s.crossOrigin = 'anonymous';
+      s.onload = () => {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = URL_PDFJS_WORKER;
+        resolve();
+      };
+      s.onerror = () => { promesaPdfJs = null; s.remove(); reject(new Error('pdf.js no disponible')); };
+      document.head.appendChild(s);
+    });
+    return promesaPdfJs;
+  }
+
+  function renderizarPaginaPDF(paginaPdf) {
+    return new Promise((resolve, reject) => {
+      const viewportBase = paginaPdf.getViewport({ scale: 1 });
+      const escala = 1600 / Math.max(viewportBase.width, viewportBase.height);
+      const viewport = paginaPdf.getViewport({ scale: escala });
+      const canvasTemp = document.createElement('canvas');
+      canvasTemp.width = viewport.width;
+      canvasTemp.height = viewport.height;
+      const ctxTemp = canvasTemp.getContext('2d');
+      paginaPdf.render({ canvasContext: ctxTemp, viewport }).promise.then(() => {
+        const W = Pizarra.W, H = Pizarra.H;
+        const escalaEncaje = Math.min(W / canvasTemp.width, H / canvasTemp.height);
+        const anchoFinal = canvasTemp.width * escalaEncaje;
+        const altoFinal = canvasTemp.height * escalaEncaje;
+        const x = (W - anchoFinal) / 2;
+        const y = (H - altoFinal) / 2;
+        const canvasFinal = document.createElement('canvas');
+        canvasFinal.width = W;
+        canvasFinal.height = H;
+        const ctxFinal = canvasFinal.getContext('2d');
+        ctxFinal.drawImage(canvasTemp, x, y, anchoFinal, altoFinal);
+        resolve(canvasFinal.toDataURL('image/png'));
+      }).catch(reject);
+    });
+  }
+
+  async function ProcesoImportarPDF(file) {
+    if (!file) return;
+    try {
+      await cargarPdfJs();
+    } catch (err) {
+      alert('No se pudo cargar el lector de PDF. Verifica tu conexión a internet e inténtalo de nuevo.');
+      return;
+    }
+    const iconoOriginal = btnImportarPDF.innerHTML;
+    btnImportarPDF.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btnImportarPDF.disabled = true;
+    try {
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const imagenesNuevas = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const paginaPdf = await pdf.getPage(i);
+        const imagen = await renderizarPaginaPDF(paginaPdf);
+        imagenesNuevas.push(imagen);
+      }
+      ProcesoGuardarPaginaActual();
+      const indicePrimeraNueva = paginas.length;
+      const nombreBase = file.name.replace(/\.pdf$/i, '');
+      imagenesNuevas.forEach((imagen, i) => {
+        const nueva = crearPaginaVacia(`${nombreBase} · ${i + 1}`);
+        nueva.fondoImagen = imagen;
+        paginas.push(nueva);
+      });
+      mostrarFondoImagenGlobal = true;
+      ProcesoCargarPagina(indicePrimeraNueva);
+    } catch (err) {
+      console.error(err);
+      alert('No se pudo importar el PDF. Verifica que el archivo no esté dañado ni protegido con contraseña.');
+    } finally {
+      btnImportarPDF.innerHTML = iconoOriginal;
+      btnImportarPDF.disabled = false;
+    }
+  }
+
+  bindButton(btnImportarPDF, () => { cargarPdfJs().catch(() => {}); inputImportarPDF.click(); }); // empieza a descargar mientras el usuario elige el archivo
+  inputImportarPDF.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    ProcesoImportarPDF(file);
+    inputImportarPDF.value = '';
+  });
+
+  async function ProcesoPegarImagen() {
+    if (!navigator.clipboard || !navigator.clipboard.read) {
+      alert('Tu navegador no permite leer imágenes del portapapeles. Prueba con Chrome o Edge actualizado, sobre HTTPS.');
+      return;
+    }
+
+    const iconoOriginal = btnPegarImagen.innerHTML;
+    btnPegarImagen.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btnPegarImagen.disabled = true;
+
+    try {
+      const items = await navigator.clipboard.read();
+      let blobImagen = null;
+      for (const item of items) {
+        const tipoImagen = item.types.find(t => t.startsWith('image/'));
+        if (tipoImagen) {
+          blobImagen = await item.getType(tipoImagen);
+          break;
+        }
+      }
+      if (!blobImagen) {
+        alert('No se encontró ninguna imagen en el portapapeles. Copia una imagen (Ctrl+C) e inténtalo de nuevo.');
+        return;
+      }
+
+      const url = URL.createObjectURL(blobImagen);
+      await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const ctxP = Pizarra.getCanvasPrincipal().getContext('2d');
+          const W = Pizarra.W, H = Pizarra.H;
+          const maxW = W * 0.8, maxH = H * 0.8;
+          const escala = Math.min(maxW / img.width, maxH / img.height);
+          const anchoFinal = img.width * escala;
+          const altoFinal = img.height * escala;
+          const x = (W - anchoFinal) / 2;
+          const y = (H - altoFinal) / 2;
+          ctxP.drawImage(img, x, y, anchoFinal, altoFinal);
+          Pizarra.guardarEstado();
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    } catch (err) {
+      console.error(err);
+      if (err && err.name === 'NotAllowedError') {
+        alert('El navegador bloqueó el acceso al portapapeles. Vuelve a intentarlo y acepta el permiso cuando lo pida.');
+      } else {
+        alert('No se pudo pegar la imagen. Verifica que hayas copiado una imagen recientemente (Ctrl+C).');
+      }
+    } finally {
+      btnPegarImagen.innerHTML = iconoOriginal;
+      btnPegarImagen.disabled = false;
+    }
+  }
+
+  bindButton(btnPegarImagen, () => ProcesoPegarImagen());
+
+  checkFondoImagen.addEventListener('change', () => {
+    mostrarFondoImagenGlobal = checkFondoImagen.checked;
+    Pizarra.mostrarFondoImagen(mostrarFondoImagenGlobal);
+  });
+
+  function ProcesoToggleBarraSuperior() {
+    const contraido = iconosBarraSuperior.classList.toggle('contraida');
+    btnToggleBarraSuperior.classList.toggle('contraido', contraido);
+    separadorToggle.style.display = contraido ? 'none' : 'block';
+    btnToggleBarraSuperior.title = contraido ? 'Expandir menú' : 'Contraer menú';
+  }
+  bindButton(btnToggleBarraSuperior, () => ProcesoToggleBarraSuperior());
+
+  function ProcesoPantallaCompleta() {
+    const elemento = document.documentElement;
+    const enPantallaCompleta = document.fullscreenElement || document.webkitFullscreenElement;
+
+    if (!enPantallaCompleta) {
+      const solicitar = elemento.requestFullscreen || elemento.webkitRequestFullscreen;
+      if (solicitar) {
+        solicitar.call(elemento).catch(err => {
+          alert('No se pudo activar la pantalla completa: ' + err.message);
+        });
+      }
+    } else {
+      const salir = document.exitFullscreen || document.webkitExitFullscreen;
+      if (salir) salir.call(document);
+    }
+  }
+  bindButton(btnPantallaCompleta, () => ProcesoPantallaCompleta());
+
+  function actualizarIconoPantallaCompleta() {
+    const activo = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const icono = btnPantallaCompleta.querySelector('i');
+    icono.className = activo ? 'fas fa-compress' : 'fas fa-expand';
+    btnPantallaCompleta.title = activo ? 'Salir de pantalla completa' : 'Modo pantalla completa';
+  }
+  document.addEventListener('fullscreenchange', actualizarIconoPantallaCompleta);
+  document.addEventListener('webkitfullscreenchange', actualizarIconoPantallaCompleta);
+
+  bindButton(btnNeutro, () => setTool('neutro', btnNeutro));
+
+  const pizarraWrapper = document.querySelector('.pizarra-wrapper');
+  let anchoNaturalWrapper = null;
+  let altoNaturalWrapper = null;
+
+  function ProcesoAjustarPantalla() {
+    if (anchoNaturalWrapper === null) {
+      const transformPrevia = pizarraWrapper.style.transform;
+      pizarraWrapper.style.transform = 'none';
+      const rect = pizarraWrapper.getBoundingClientRect();
+      anchoNaturalWrapper = rect.width;
+      altoNaturalWrapper = rect.height;
+      pizarraWrapper.style.transform = transformPrevia;
+    }
+
+    const margen = 16;
+    const escalaAncho = (window.innerWidth - margen) / anchoNaturalWrapper;
+    const escalaAlto = (window.innerHeight - margen) / altoNaturalWrapper;
+    const escala = Math.min(1, escalaAncho, escalaAlto);
+
+    pizarraWrapper.style.transform = `scale(${escala})`;
+  }
+
+  window.addEventListener('resize', ProcesoAjustarPantalla);
+  window.addEventListener('orientationchange', ProcesoAjustarPantalla);
+  window.addEventListener('load', ProcesoAjustarPantalla);
+  ProcesoAjustarPantalla();
+
+  (function actualizarTituloConFecha() {
+    const hoy = new Date();
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    const yyyy = hoy.getFullYear();
+    document.title = `Pizarra JoB [v: ${dd}/${mm}/${yyyy}]`;
+  })();
+
+  const LUPA_RADIO_CM = 2.5;
+  const PX_POR_CM = 37.8;
+  const LUPA_RADIO_PX = Math.round(LUPA_RADIO_CM * PX_POR_CM);
+  const LUPA_DIAMETRO_PX = LUPA_RADIO_PX * 2;
+  const LUPA_ZOOM = 2.2;
+
+  lupaOverlay.style.width = LUPA_DIAMETRO_PX + 'px';
+  lupaOverlay.style.height = LUPA_DIAMETRO_PX + 'px';
+  lupaCanvas.width = LUPA_DIAMETRO_PX;
+  lupaCanvas.height = LUPA_DIAMETRO_PX;
+
+  let lupaArrastrando = false;
+
+  function ProcesoActivarLupa() {
+    const yaActiva = btnLupa.classList.contains('activo');
+    if (yaActiva) {
+      btnLupa.classList.remove('activo');
+      lupaOverlay.style.display = 'none';
+      setTool('lapiz', btnLapiz);
+      return;
+    }
+    setTool('lupa', btnLupa);
+  }
+  bindButton(btnLupa, () => ProcesoActivarLupa());
+
+  barraLateral.addEventListener('click', () => {
+    if (!btnLupa.classList.contains('activo')) {
+      lupaOverlay.style.display = 'none';
+      lupaArrastrando = false;
+    }
+  });
+
+  function coordenadasLupa(e) {
+    const rect = contenedor.getBoundingClientRect();
+    const scaleX = Pizarra.W / rect.width;
+    const scaleY = Pizarra.H / rect.height;
+    let cx, cy;
+    if (e.touches && e.touches.length) {
+      cx = e.touches[0].clientX; cy = e.touches[0].clientY;
+    } else if (e.changedTouches && e.changedTouches.length) {
+      cx = e.changedTouches[0].clientX; cy = e.changedTouches[0].clientY;
+    } else {
+      cx = e.clientX; cy = e.clientY;
+    }
+    const xLocal = (cx - rect.left) * scaleX;
+    const yLocal = (cy - rect.top) * scaleY;
+    const { zoom, panX, panY } = Pizarra.getTransform();
+    const xCanvas = (xLocal - panX) / zoom;
+    const yCanvas = (yLocal - panY) / zoom;
+    return { xLocal, yLocal, xCanvas, yCanvas };
+  }
+
+  function dibujarLupa(xCanvas, yCanvas) {
+    const { zoom } = Pizarra.getTransform();
+    const radioFuente = LUPA_RADIO_PX / (LUPA_ZOOM * zoom);
+    const sx = xCanvas - radioFuente;
+    const sy = yCanvas - radioFuente;
+    const s = radioFuente * 2;
+
+    ctxLupa.clearRect(0, 0, LUPA_DIAMETRO_PX, LUPA_DIAMETRO_PX);
+    [Pizarra.getCanvasFondo(), Pizarra.getCanvasPrincipal(), Pizarra.getCanvasTemporal(), Pizarra.getCanvasGrid()]
+      .forEach(capa => ctxLupa.drawImage(capa, sx, sy, s, s, 0, 0, LUPA_DIAMETRO_PX, LUPA_DIAMETRO_PX));
+    return radioFuente;
+  }
+
+  // El mouse/dedo puede generar cientos de eventos por segundo: se redibuja una vez por cuadro.
+  let lupaPendiente = null;
+  let lupaFrameId = 0;
+  function actualizarLupa(e) {
+    lupaPendiente = coordenadasLupa(e);
+    if (lupaFrameId) return;
+    lupaFrameId = requestAnimationFrame(() => {
+      lupaFrameId = 0;
+      const c = lupaPendiente;
+      if (!c) return;
+      lupaOverlay.style.left = (c.xLocal - LUPA_RADIO_PX) + 'px';
+      lupaOverlay.style.top = (c.yLocal - LUPA_RADIO_PX) + 'px';
+      dibujarLupa(c.xCanvas, c.yCanvas);
+    });
+  }
+
+  function lupaPointerDown(e) {
+    if (!btnLupa.classList.contains('activo')) return;
+    lupaArrastrando = true;
+    lupaOverlay.style.display = 'block';
+    actualizarLupa(e);
+  }
+  function lupaPointerMove(e) {
+    if (!btnLupa.classList.contains('activo') || !lupaArrastrando) return;
+    actualizarLupa(e);
+  }
+  function lupaPointerUp() {
+    lupaArrastrando = false;
+    lupaPendiente = null;
+    if (lupaFrameId) { cancelAnimationFrame(lupaFrameId); lupaFrameId = 0; }
+    if (btnLupa.classList.contains('activo')) {
+      lupaOverlay.style.display = 'none';
+    }
+  }
+
+  contenedor.addEventListener('mousedown', lupaPointerDown);
+  contenedor.addEventListener('touchstart', lupaPointerDown, { passive: false });
+  window.addEventListener('mousemove', lupaPointerMove);
+  window.addEventListener('touchmove', lupaPointerMove, { passive: false });
+  window.addEventListener('mouseup', lupaPointerUp);
+  window.addEventListener('touchend', lupaPointerUp);
+
+  const CM_A_PX = 37.795;
+  const MARCADOR_ANCHO_TABLERO = 6 * CM_A_PX;
+  const MARCADOR_ALTO_TABLERO = 1.5 * CM_A_PX;
+  let marcadorVisible = false;
+
+  function dibujarMarcadorLocal() {
+    ctxMarcador.clearRect(0, 0, Pizarra.W, Pizarra.H);
+    if (!marcadorVisible) {
+      canvasMarcador.style.display = 'none';
+      return;
+    }
+    canvasMarcador.style.display = 'block';
+    const centro = Pizarra.getPuntoDeCentroEnTablero();
+    const x = centro.x - MARCADOR_ANCHO_TABLERO / 2;
+    const y = centro.y - MARCADOR_ALTO_TABLERO / 2;
+    ctxMarcador.save();
+    ctxMarcador.fillStyle = 'rgba(37, 99, 235, 0.14)';
+    ctxMarcador.strokeStyle = 'rgba(37, 99, 235, 0.55)';
+    ctxMarcador.lineWidth = 2;
+    const r = 10;
+    ctxMarcador.beginPath();
+    ctxMarcador.roundRect(x, y, MARCADOR_ANCHO_TABLERO, MARCADOR_ALTO_TABLERO, r);
+    ctxMarcador.fill();
+    ctxMarcador.stroke();
+    ctxMarcador.restore();
+  }
+
+  Pizarra.setOnCambioContenido(() => {});
+  Pizarra.setOnCambioTransform(() => {
+    if (!marcadorVisible) return;
+    dibujarMarcadorLocal();
+  });
+
+  function ProcesoActualizarYMarcador() {
+    marcadorVisible = !marcadorVisible;
+    btnActualizarMarcador.classList.toggle('activo', marcadorVisible);
+    dibujarMarcadorLocal();
+  }
+  bindButton(btnActualizarMarcador, () => ProcesoActualizarYMarcador());
+
+  function ProcesoMoverVista(dx, dy) {
+    const { zoom } = Pizarra.getTransform();
+    Pizarra.moverVista(dx * zoom, dy * zoom);
+  }
+  bindButton(btnMoverIzquierda, () => ProcesoMoverVista(MARCADOR_ANCHO_TABLERO * 0.75, 0));
+  bindButton(btnMoverDerecha, () => ProcesoMoverVista(-MARCADOR_ANCHO_TABLERO * 0.75, 0));
+  bindButton(btnMoverArriba, () => ProcesoMoverVista(0, MARCADOR_ALTO_TABLERO));
+  bindButton(btnMoverAbajo, () => ProcesoMoverVista(0, -MARCADOR_ALTO_TABLERO));
+
+  function actualizarIndicadorZoom() {
+    const zoom = Pizarra.getTransform().zoom;
+    const porcentaje = Math.round(zoom * 100);
+    const indicador = document.getElementById('indicadorZoom');
+    if (indicador) indicador.textContent = porcentaje + '%';
+  }
+
+  // ------------------------------------------------------------------
+  // INSTALAR COMO APLICACIÓN (función libre)
+  // - Chrome/Edge/Android: usa el diálogo nativo (beforeinstallprompt).
+  // - iOS, Safari y otros: muestra una ayuda corta con los pasos del navegador.
+  // - Si la app ya corre instalada (modo standalone), el botón se oculta.
+  // ------------------------------------------------------------------
+  const btnInstalarApp = document.getElementById('btnInstalarApp');
+  const separadorInstalar = document.getElementById('separadorInstalar');
+  const modalInstalarFondo = document.getElementById('modalInstalarFondo');
+  const modalInstalarTexto = document.getElementById('modalInstalarTexto');
+  const btnCerrarInstalar = document.getElementById('btnCerrarInstalar');
+  let eventoInstalacionDiferido = null;
+
+  function estaInstaladaComoApp() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+           window.matchMedia('(display-mode: fullscreen)').matches ||
+           window.navigator.standalone === true;
+  }
+
+  function actualizarBotonInstalar() {
+    const ocultar = estaInstaladaComoApp();
+    btnInstalarApp.style.display = ocultar ? 'none' : 'inline-flex';
+    separadorInstalar.style.display = ocultar ? 'none' : 'block';
+  }
+
+  function textoAyudaInstalacion() {
+    const ua = navigator.userAgent || '';
+    const esIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const esAndroid = /Android/i.test(ua);
+    const esFirefox = /Firefox\//.test(ua) && !esAndroid;
+    const esSafariEscritorio = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua) && !esIOS;
+    if (esIOS) {
+      return 'En iPhone o iPad: toca el botón <strong>Compartir</strong> (el cuadro con la flecha hacia arriba) y elige <strong>«Añadir a pantalla de inicio»</strong>.';
+    }
+    if (esSafariEscritorio) {
+      return 'En Safari (Mac): abre el menú <strong>Archivo</strong> y elige <strong>«Añadir al Dock»</strong>.';
+    }
+    if (esFirefox) {
+      return 'Firefox de escritorio no permite instalar aplicaciones web. Abre esta página en <strong>Chrome</strong> o <strong>Edge</strong> para instalarla.';
+    }
+    if (esAndroid) {
+      return 'Abre el menú <strong>⋮</strong> del navegador y elige <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.';
+    }
+    return 'Busca el ícono de instalar <i class="fas fa-download"></i> en la barra de direcciones, o abre el menú del navegador (<strong>⋮</strong>) y elige <strong>«Instalar Pizarrón JoB»</strong>. Si no aparece, recarga la página (se requiere HTTPS).';
+  }
+
+  function cerrarModalInstalacion() { modalInstalarFondo.classList.remove('visible'); }
+  btnCerrarInstalar.addEventListener('click', cerrarModalInstalacion);
+  modalInstalarFondo.addEventListener('click', (e) => { if (e.target === modalInstalarFondo) cerrarModalInstalacion(); });
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    eventoInstalacionDiferido = e;
+    actualizarBotonInstalar();
+  });
+
+  bindButton(btnInstalarApp, async () => {
+    if (!eventoInstalacionDiferido) {
+      modalInstalarTexto.innerHTML = textoAyudaInstalacion();
+      modalInstalarFondo.classList.add('visible');
+      return;
+    }
+    eventoInstalacionDiferido.prompt();
+    try {
+      const eleccion = await eventoInstalacionDiferido.userChoice;
+      if (eleccion && eleccion.outcome === 'accepted') {
+        btnInstalarApp.style.display = 'none';
+        separadorInstalar.style.display = 'none';
+      }
+    } catch (err) { /* el usuario cerró el diálogo */ }
+    eventoInstalacionDiferido = null;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    eventoInstalacionDiferido = null;
+    btnInstalarApp.style.display = 'none';
+    separadorInstalar.style.display = 'none';
+    console.log('✅ Pizarrón instalado como aplicación.');
+  });
+
+  window.matchMedia('(display-mode: standalone)').addEventListener('change', actualizarBotonInstalar);
+  actualizarBotonInstalar();
+
+  // Service worker: guarda la aplicación en el dispositivo. Aunque la persona no instale
+  // nada, desde la segunda visita la pizarra abre al instante y también funciona sin conexión.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js')
+        .catch(err => console.warn('No se pudo registrar el service worker:', err));
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // MENÚ SUPERIOR FLOTANTE: se arrastra desde el agarre (⋮⋮) y recuerda su lugar.
+  // Se mueve dentro del propio pizarrón (mismo sistema de coordenadas), por eso
+  // la distancia arrastrada se divide por la escala con la que se ajusta la pantalla.
+  // Doble clic sobre el agarre: vuelve a la esquina superior izquierda.
+  // ------------------------------------------------------------------
+  (function ProcesoBarraFlotante() {
+    const barra = document.getElementById('barraSuperior');
+    const agarre = document.getElementById('agarreBarraSuperior');
+    const marco = document.querySelector('.pizarra-wrapper');
+    const CLAVE_POS = 'pizarron_jb_pos_barra';
+    let arrastre = null;
+
+    function limitar(left, top) {
+      const maxL = Math.max(0, marco.clientWidth - barra.offsetWidth);
+      const maxT = Math.max(0, marco.clientHeight - barra.offsetHeight);
+      return { left: Math.min(Math.max(0, left), maxL), top: Math.min(Math.max(0, top), maxT) };
+    }
+    function colocar(left, top) {
+      const p = limitar(left, top);
+      barra.style.left = p.left + 'px';
+      barra.style.top = p.top + 'px';
+      return p;
+    }
+    function guardarPos(p) { try { localStorage.setItem(CLAVE_POS, JSON.stringify(p)); } catch (e) {} }
+    function restablecerPos() {
+      barra.style.left = '';
+      barra.style.top = '';
+      try { localStorage.removeItem(CLAVE_POS); } catch (e) {}
+    }
+
+    agarre.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      const escala = marco.getBoundingClientRect().width / marco.offsetWidth || 1;
+      arrastre = { id: e.pointerId, escala, x0: e.clientX, y0: e.clientY, left0: barra.offsetLeft, top0: barra.offsetTop };
+      try { agarre.setPointerCapture(e.pointerId); } catch (err) {}
+      barra.classList.add('arrastrando');
+    });
+    agarre.addEventListener('pointermove', (e) => {
+      if (!arrastre || e.pointerId !== arrastre.id) return;
+      colocar(arrastre.left0 + (e.clientX - arrastre.x0) / arrastre.escala,
+              arrastre.top0 + (e.clientY - arrastre.y0) / arrastre.escala);
+    });
+    function terminarArrastre(e) {
+      if (!arrastre || e.pointerId !== arrastre.id) return;
+      arrastre = null;
+      barra.classList.remove('arrastrando');
+      guardarPos({ left: barra.offsetLeft, top: barra.offsetTop });
+    }
+    agarre.addEventListener('pointerup', terminarArrastre);
+    agarre.addEventListener('pointercancel', terminarArrastre);
+    agarre.addEventListener('dblclick', restablecerPos);
+
+    // Si el menú se expande y se saldría del pizarrón, se reacomoda.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        if (arrastre || !barra.style.left) return;
+        colocar(barra.offsetLeft, barra.offsetTop);
+      }).observe(barra);
+    }
+
+    // Posición recordada de la sesión anterior
+    try {
+      const guardada = JSON.parse(localStorage.getItem(CLAVE_POS) || 'null');
+      if (guardada && Number.isFinite(guardada.left) && Number.isFinite(guardada.top)) {
+        colocar(guardada.left, guardada.top);
+      }
+    } catch (e) {}
+  })();
+
+  // ===== Inicialización =====
+  Pizarra.setHerramienta('neutro', 'principal');
+  Pizarra.setColor('#1a1a1a');
+  Pizarra.setGrosor(3, 'principal');
+  Pizarra.setOpacidad(100, 'principal');
+  Pizarra.setFondo('#d9e8f5');
+
+  Pizarra.inicializarHistorial();
+
+  [toggleGrupo1, toggleGrupo2].forEach(t => t.querySelector('i:first-child').className = 'fas fa-chevron-down');
+  selectorCP.actualizarBotonesPanel();
+
+  paginas = [crearPaginaVacia('Pág. 1')];
+  paginaActivaIndex = 0;
+  RenderizarPestanas();
+  actualizarBotonInterruptorFondoImagen();
+  actualizarIndicadorZoom();
+
+  console.log('✅ Versión P-clase lista. Lógica de guardado/apertura optimizada para móvil y desktop.');
+})();
+</script>
+</body>
+</html>
