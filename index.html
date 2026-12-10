@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Pizarra JoB · Edición P-clase</title>
+  <meta name="theme-color" content="#1a2634">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pizarrón JB">
+  <!-- Archivo único: no depende de CDN, fuentes web, manifest.json ni service-worker.js.
+       Los íconos de la interfaz están dentro del CSS; el ícono de la aplicación y el manifest
+       se generan en el propio navegador (ver "IDENTIDAD DE LA APLICACIÓN" más abajo). -->
+  <style>
+    /* ===== ESTILOS COMPLETOS ===== */
+    /* ===== ÍCONOS INCRUSTADOS (sin descargar Font Awesome) =====
+       Dibujos: Font Awesome Free 6.0.0-beta3 — https://fontawesome.com
+       Licencia de los íconos: CC BY 4.0 — https://fontawesome.com/license/free
+       Cada <i class="fas fa-xxx"> se dibuja como máscara del color del texto (currentColor). */
+    .fas, .far { display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; font-style: normal; background-color: currentColor; -webkit-mask: var(--fa) center / contain no-repeat; mask: var(--fa) center / contain no-repeat; }
+    .fa-spin { animation: fa-spin 1.2s linear infinite; }
+    @keyframes fa-spin { to { transform: rotate(360deg); } }
+    .fa-chevron-down { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z'/%3E%3C/svg%3E"); }
+    .fa-download { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M480 352h-133.5l-45.25 45.25C289.2 409.3 273.1 416 256 416s-33.16-6.656-45.25-18.75L165.5 352H32c-17.67 0-32 14.33-32 32v96c0 17.67 14.33 32 32 32h448c17.67 0 32-14.33 32-32v-96C512 366.3 497.7 352 480 352zM432 456c-13.2 0-24-10.8-24-24c0-13.2 10.8-24 24-24s24 10.8 24 24C456 445.2 445.2 456 432 456zM233.4 374.6C239.6 380.9 247.8 384 256 384s16.38-3.125 22.62-9.375l128-128c12.49-12.5 12.49-32.75 0-45.25c-12.5-12.5-32.76-12.5-45.25 0L288 274.8V32c0-17.67-14.33-32-32-32C238.3 0 224 14.33 224 32v242.8L150.6 201.4c-12.49-12.5-32.75-12.5-45.25 0c-12.49 12.5-12.49 32.75 0 45.25L233.4 374.6z'/%3E%3C/svg%3E"); }
+    .fa-spinner { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M96 256c0-26.5-21.5-48-48-48S0 229.5 0 256s21.5 48 48 48S96 282.5 96 256zM108.9 60.89c-26.5 0-48.01 21.49-48.01 47.99S82.39 156.9 108.9 156.9s47.99-21.51 47.99-48.01S135.4 60.89 108.9 60.89zM108.9 355.1c-26.5 0-48.01 21.51-48.01 48.01S82.39 451.1 108.9 451.1s47.99-21.49 47.99-47.99S135.4 355.1 108.9 355.1zM256 416c-26.5 0-48 21.5-48 48S229.5 512 256 512s48-21.5 48-48S282.5 416 256 416zM464 208C437.5 208 416 229.5 416 256s21.5 48 48 48S512 282.5 512 256S490.5 208 464 208zM403.1 355.1c-26.5 0-47.99 21.51-47.99 48.01S376.6 451.1 403.1 451.1s48.01-21.49 48.01-47.99S429.6 355.1 403.1 355.1zM256 0C229.5 0 208 21.5 208 48S229.5 96 256 96s48-21.5 48-48S282.5 0 256 0z'/%3E%3C/svg%3E"); }
+    .fa-expand { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M128 32H32C14.31 32 0 46.31 0 64v96c0 17.69 14.31 32 32 32s32-14.31 32-32V96h64c17.69 0 32-14.31 32-32S145.7 32 128 32zM416 32h-96c-17.69 0-32 14.31-32 32s14.31 32 32 32h64v64c0 17.69 14.31 32 32 32s32-14.31 32-32V64C448 46.31 433.7 32 416 32zM128 416H64v-64c0-17.69-14.31-32-32-32s-32 14.31-32 32v96c0 17.69 14.31 32 32 32h96c17.69 0 32-14.31 32-32S145.7 416 128 416zM416 320c-17.69 0-32 14.31-32 32v64h-64c-17.69 0-32 14.31-32 32s14.31 32 32 32h96c17.69 0 32-14.31 32-32v-96C448 334.3 433.7 320 416 320z'/%3E%3C/svg%3E"); }
+    .fa-chevron-right { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath d='M96 480c-8.188 0-16.38-3.125-22.62-9.375c-12.5-12.5-12.5-32.75 0-45.25L242.8 256L73.38 86.63c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0l192 192c12.5 12.5 12.5 32.75 0 45.25l-192 192C112.4 476.9 104.2 480 96 480z'/%3E%3C/svg%3E"); }
+    .fa-vector-square { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M448 128V64c0-17.67-14.33-32-32-32h-64c-17.67 0-32 14.33-32 32H128c0-17.67-14.33-32-32-32H32C14.33 32 0 46.33 0 64v64c0 17.67 14.33 32 32 32v192c-17.67 0-32 14.33-32 32v64c0 17.67 14.33 32 32 32h64c17.67 0 32-14.33 32-32h192c0 17.67 14.33 32 32 32h64c17.67 0 32-14.33 32-32v-64c0-17.67-14.33-32-32-32V160C433.7 160 448 145.7 448 128zM368 80h32v32h-32V80zM48 80h32v32h-32V80zM80 432h-32v-32h32V432zM400 432h-32v-32h32V432zM352 352c-17.67 0-32 14.33-32 32H128c0-17.67-14.33-32-32-32V160c17.67 0 32-14.33 32-32h192c0 17.67 14.33 32 32 32V352z'/%3E%3C/svg%3E"); }
+    .fa-undo { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M480 256c0 123.4-100.5 223.9-223.9 223.9c-48.86 0-95.19-15.58-134.2-44.86c-14.14-10.59-17-30.66-6.391-44.81c10.61-14.09 30.69-16.97 44.8-6.375c27.84 20.91 61 31.94 95.89 31.94C344.3 415.8 416 344.1 416 256s-71.67-159.8-159.8-159.8C205.9 96.22 158.6 120.3 128.6 160H192c17.67 0 32 14.31 32 32S209.7 224 192 224H48c-17.67 0-32-14.31-32-32V48c0-17.69 14.33-32 32-32s32 14.31 32 32v70.23C122.1 64.58 186.1 32.11 256.1 32.11C379.5 32.11 480 132.6 480 256z'/%3E%3C/svg%3E"); }
+    .fa-trash-alt { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M32 464C32 490.5 53.5 512 80 512h288c26.5 0 48-21.5 48-48V128H32V464zM304 208C304 199.1 311.1 192 320 192s16 7.125 16 16v224c0 8.875-7.125 16-16 16s-16-7.125-16-16V208zM208 208C208 199.1 215.1 192 224 192s16 7.125 16 16v224c0 8.875-7.125 16-16 16s-16-7.125-16-16V208zM112 208C112 199.1 119.1 192 128 192s16 7.125 16 16v224C144 440.9 136.9 448 128 448s-16-7.125-16-16V208zM432 32H320l-11.58-23.16c-2.709-5.42-8.25-8.844-14.31-8.844H153.9c-6.061 0-11.6 3.424-14.31 8.844L128 32H16c-8.836 0-16 7.162-16 16V80c0 8.836 7.164 16 16 16h416c8.838 0 16-7.164 16-16V48C448 39.16 440.8 32 432 32z'/%3E%3C/svg%3E"); }
+    .fa-trash { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M53.21 467c1.562 24.84 23.02 45 47.9 45h245.8c24.88 0 46.33-20.16 47.9-45L416 128H32L53.21 467zM432 32H320l-11.58-23.16c-2.709-5.42-8.25-8.844-14.31-8.844H153.9c-6.061 0-11.6 3.424-14.31 8.844L128 32H16c-8.836 0-16 7.162-16 16V80c0 8.836 7.164 16 16 16h416c8.838 0 16-7.164 16-16V48C448 39.16 440.8 32 432 32z'/%3E%3C/svg%3E"); }
+    .fa-th { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M448 32C483.3 32 512 60.65 512 96V416C512 451.3 483.3 480 448 480H64C28.65 480 0 451.3 0 416V96C0 60.65 28.65 32 64 32H448zM152 96H64V160H152V96zM208 160H296V96H208V160zM448 96H360V160H448V96zM64 288H152V224H64V288zM296 224H208V288H296V224zM360 288H448V224H360V288zM152 352H64V416H152V352zM208 416H296V352H208V416zM448 352H360V416H448V352z'/%3E%3C/svg%3E"); }
+    .fa-sync-alt { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M449.9 39.96l-48.5 48.53C362.5 53.19 311.4 32 256 32C161.5 32 78.59 92.34 49.58 182.2c-5.438 16.81 3.797 34.88 20.61 40.28c16.97 5.5 34.86-3.812 40.3-20.59C130.9 138.5 189.4 96 256 96c37.96 0 73 14.18 100.2 37.8L311.1 178C295.1 194.8 306.8 223.4 330.4 224h146.9C487.7 223.7 496 215.3 496 204.9V59.04C496 34.99 466.9 22.95 449.9 39.96zM441.8 289.6c-16.94-5.438-34.88 3.812-40.3 20.59C381.1 373.5 322.6 416 256 416c-37.96 0-73-14.18-100.2-37.8L200 334C216.9 317.2 205.2 288.6 181.6 288H34.66C24.32 288.3 16 296.7 16 307.1v145.9c0 24.04 29.07 36.08 46.07 19.07l48.5-48.53C149.5 458.8 200.6 480 255.1 480c94.45 0 177.4-60.34 206.4-150.2C467.9 313 458.6 294.1 441.8 289.6z'/%3E%3C/svg%3E"); }
+    .fa-search-plus { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M500.3 443.7l-119.7-119.7c27.22-40.41 40.65-90.9 33.46-144.7c-12.23-91.55-87.28-166-178.9-177.6c-136.2-17.24-250.7 97.28-233.4 233.4c11.6 91.64 86.07 166.7 177.6 178.9c53.81 7.191 104.3-6.235 144.7-33.46l119.7 119.7c15.62 15.62 40.95 15.62 56.57 .0003C515.9 484.7 515.9 459.3 500.3 443.7zM288 232H231.1V288c0 13.26-10.74 24-23.1 24C194.7 312 184 301.3 184 288V232H127.1C114.7 232 104 221.3 104 208s10.74-24 23.1-24H184V128c0-13.26 10.74-24 23.1-24S231.1 114.7 231.1 128v56h56C301.3 184 312 194.7 312 208S301.3 232 288 232z'/%3E%3C/svg%3E"); }
+    .fa-save { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M433.1 129.1l-83.9-83.9C342.3 38.32 327.1 32 316.1 32H64C28.65 32 0 60.65 0 96v320c0 35.35 28.65 64 64 64h320c35.35 0 64-28.65 64-64V163.9C448 152.9 441.7 137.7 433.1 129.1zM224 416c-35.34 0-64-28.66-64-64s28.66-64 64-64s64 28.66 64 64S259.3 416 224 416zM320 208C320 216.8 312.8 224 304 224h-224C71.16 224 64 216.8 64 208v-96C64 103.2 71.16 96 80 96h224C312.8 96 320 103.2 320 112V208z'/%3E%3C/svg%3E"); }
+    .fa-redo { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M496 48V192c0 17.69-14.31 32-32 32H320c-17.69 0-32-14.31-32-32s14.31-32 32-32h63.39c-29.97-39.7-77.25-63.78-127.6-63.78C167.7 96.22 96 167.9 96 256s71.69 159.8 159.8 159.8c34.88 0 68.03-11.03 95.88-31.94c14.22-10.53 34.22-7.75 44.81 6.375c10.59 14.16 7.75 34.22-6.375 44.81c-39.03 29.28-85.36 44.86-134.2 44.86C132.5 479.9 32 379.4 32 256s100.5-223.9 223.9-223.9c69.15 0 134 32.47 176.1 86.12V48c0-17.69 14.31-32 32-32S496 30.31 496 48z'/%3E%3C/svg%3E"); }
+    .fa-print { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M448 192H64C28.65 192 0 220.7 0 256v96c0 17.67 14.33 32 32 32h32v96c0 17.67 14.33 32 32 32h320c17.67 0 32-14.33 32-32v-96h32c17.67 0 32-14.33 32-32V256C512 220.7 483.3 192 448 192zM384 448H128v-96h256V448zM432 296c-13.25 0-24-10.75-24-24c0-13.27 10.75-24 24-24s24 10.73 24 24C456 285.3 445.3 296 432 296zM128 64h229.5L384 90.51V160h64V77.25c0-8.484-3.375-16.62-9.375-22.62l-45.25-45.25C387.4 3.375 379.2 0 370.8 0H96C78.34 0 64 14.33 64 32v128h64V64z'/%3E%3C/svg%3E"); }
+    .fa-plus-circle { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256C397.4 512 512 397.4 512 256S397.4 0 256 0zM352 280H280V352c0 13.2-10.8 24-23.1 24C242.8 376 232 365.2 232 352V280H160C146.8 280 136 269.2 136 256c0-13.2 10.8-24 24-24H232V160c0-13.2 10.8-24 24-24C269.2 136 280 146.8 280 160v72h72C365.2 232 376 242.8 376 256C376 269.2 365.2 280 352 280z'/%3E%3C/svg%3E"); }
+    .fa-plus { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M432 256c0 17.69-14.33 32.01-32 32.01H256v144c0 17.69-14.33 31.99-32 31.99s-32-14.3-32-31.99v-144H48c-17.67 0-32-14.32-32-32.01s14.33-31.99 32-31.99H192v-144c0-17.69 14.33-32.01 32-32.01s32 14.32 32 32.01v144h144C417.7 224 432 238.3 432 256z'/%3E%3C/svg%3E"); }
+    .fa-pencil-alt { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M497.9 74.16l-60.09-60.1c-18.75-18.75-49.19-18.75-67.93 0L313.4 70.61l127.1 128l56.56-56.55C516.7 123.3 516.7 92.91 497.9 74.16zM31.04 352.1c-2.234 2.234-3.756 5.078-4.377 8.176l-26.34 131.7C-1.703 502.1 6.156 512 15.95 512c1.049 0 2.117-.1035 3.199-.3203l131.7-26.34c3.098-.6191 5.941-2.141 8.176-4.373l259.7-259.7l-128-128L31.04 352.1zM131.9 440.2l-75.14 15.03l15.03-75.15L96 355.9V416h60.12L131.9 440.2z'/%3E%3C/svg%3E"); }
+    .fa-pen-nib { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M136.6 138.8c-20.37 5.749-36.62 21.25-43.37 41.37L0 460l14.75 14.75l149.1-150.1c-2.1-6.249-4.749-13.25-4.749-20.62c0-26.5 21.5-47.99 47.99-47.99s47.99 21.5 47.99 47.99s-21.5 47.99-47.99 47.99c-7.374 0-14.37-1.75-20.62-4.749l-150.1 149.1L51.99 512l279.8-93.24c20.12-6.749 35.62-22.1 41.37-43.37l42.75-151.4l-127.1-127.1L136.6 138.8zM497.9 74.19l-60.13-60.13c-18.75-18.75-49.24-18.74-67.98 .0065l-56.49 56.61l127.1 127.1l56.61-56.49C516.7 123.4 516.7 92.94 497.9 74.19z'/%3E%3C/svg%3E"); }
+    .fa-palette { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M204.3 5.017C104.9 24.42 24.8 104.4 5.171 203.5c-36.1 187 131.7 326.4 258.8 306.7c41.19-6.406 61.41-54.61 42.5-91.7c-23.09-45.41 9.897-98.4 60.9-98.4h79.7c35.81 0 64.8-29.59 64.9-65.31C511.5 97.13 368.1-26.89 204.3 5.017zM96 320c-17.69 0-32-14.31-32-32c0-17.69 14.31-32.03 31.1-32.03s32 14.31 32 31.1C127.1 305.7 113.7 320 96 320zM128 192c-17.69 0-32-14.31-32-32s14.31-32 32-32s32 14.31 32 32S145.7 192 128 192zM256 128c-17.69 0-32-14.31-32-32S238.3 64.04 256 64.04s32 14.31 32 32S273.7 128 256 128zM384 192c-17.69 0-32-14.31-32-32s14.31-32 32-32s32 14.31 32 32S401.7 192 384 192z'/%3E%3C/svg%3E"); }
+    .fa-paint-brush { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M175.2 288.9c-24.31 2.156-46.98 12.2-64.38 29.7c-22.4 22.51-32.32 52.9-29.74 82.38c2.254 25.82-16.99 46.1-49.03 46.1C14.34 448 0 462.3 0 480C0 497.7 14.34 512 32.04 512h53.78c54.59 0 133.2-7.568 172.3-46.92c23.67-23.82 32.49-56.36 28.19-87.39L175.2 288.9zM499.5 17.46c-8.979-10.28-21.4-16.44-35.01-17.33c-13.55-1-26.72 3.578-36.92 12.59L222.3 193.7C215.8 199.4 210.1 206.2 205.7 213.1c-9.459 14.95-13.76 31.67-13.78 48.2l110.3 88.18c23.03-5.436 42.71-19.34 55.41-39.44l146.4-231.6C516.2 59.49 514.2 34.4 499.5 17.46z'/%3E%3C/svg%3E"); }
+    .fa-minus-circle { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256C397.4 512 512 397.4 512 256S397.4 0 256 0zM352 280h-192C146.8 280 136 269.2 136 256c0-13.2 10.8-24 24-24h192C365.2 232 376 242.8 376 256C376 269.2 365.2 280 352 280z'/%3E%3C/svg%3E"); }
+    .fa-minus { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M400 288h-352c-17.69 0-32-14.32-32-32.01s14.31-31.99 32-31.99h352c17.69 0 32 14.3 32 31.99S417.7 288 400 288z'/%3E%3C/svg%3E"); }
+    .fa-highlighter { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath d='M124.6 239.1c-10.75 9.502-14.1 24.38-10.75 38.13l12.1 42.75l-50.88 51l96.13 96.25l50.88-50.88l42.75 13c13.75 4.25 28.62 0 38.12-10.75l35.62-41.62L166.1 204.5L124.6 239.1zM527.9 79.25l-63.09-63.12c-20.5-20.5-53.42-21.63-75.17-2.376L190.5 183.6l169.9 169.9l169.9-199.1C549.5 132.6 548.4 99.75 527.9 79.25zM71.48 409.6l-65.08 65.24C-7.278 488.6 2.419 512 21.76 512h72.54c4.232 0 8.291-1.684 11.29-4.686l32.02-32.1L71.48 409.6z'/%3E%3C/svg%3E"); }
+    .fa-grip-vertical { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath d='M88 352C110.1 352 128 369.9 128 392V440C128 462.1 110.1 480 88 480H40C17.91 480 0 462.1 0 440V392C0 369.9 17.91 352 40 352H88zM280 352C302.1 352 320 369.9 320 392V440C320 462.1 302.1 480 280 480H232C209.9 480 192 462.1 192 440V392C192 369.9 209.9 352 232 352H280zM40 320C17.91 320 0 302.1 0 280V232C0 209.9 17.91 192 40 192H88C110.1 192 128 209.9 128 232V280C128 302.1 110.1 320 88 320H40zM280 192C302.1 192 320 209.9 320 232V280C320 302.1 302.1 320 280 320H232C209.9 320 192 302.1 192 280V232C192 209.9 209.9 192 232 192H280zM40 160C17.91 160 0 142.1 0 120V72C0 49.91 17.91 32 40 32H88C110.1 32 128 49.91 128 72V120C128 142.1 110.1 160 88 160H40zM280 32C302.1 32 320 49.91 320 72V120C320 142.1 302.1 160 280 160H232C209.9 160 192 142.1 192 120V72C192 49.91 209.9 32 232 32H280z'/%3E%3C/svg%3E"); }
+    .fa-folder-open { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath d='M147.8 192H480V144C480 117.5 458.5 96 432 96h-160l-64-64h-160C21.49 32 0 53.49 0 80v328.4l90.54-181.1C101.4 205.6 123.4 192 147.8 192zM543.1 224H147.8C135.7 224 124.6 230.8 119.2 241.7L0 480h447.1c12.12 0 23.2-6.852 28.62-17.69l96-192C583.2 249 567.7 224 543.1 224z'/%3E%3C/svg%3E"); }
+    .fa-file-pdf { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M184 208c0-4.406-3.594-8-8-8S168 203.6 168 208c0 2.062 .2969 23.31 9.141 50.25C179.1 249.6 184 226.2 184 208zM256 0v128h128L256 0zM80 422.4c0 9.656 10.47 11.97 14.38 6.375C99.27 421.9 108.8 408 120.1 388.6c-14.22 7.969-27.25 17.31-38.02 28.31C80.75 418.3 80 420.3 80 422.4zM224 128L224 0H48C21.49 0 0 21.49 0 48v416C0 490.5 21.49 512 48 512h288c26.51 0 48-21.49 48-48V160h-127.1C238.3 160 224 145.7 224 128zM292 312c24.26 0 44 19.74 44 44c0 24.67-18.94 44-43.13 44c-5.994 0-11.81-.9531-17.22-2.805c-20.06-6.758-38.38-15.96-54.55-27.39c-23.88 5.109-45.46 11.52-64.31 19.1c-14.43 26.31-27.63 46.15-36.37 58.41C112.1 457.8 100.8 464 87.94 464C65.92 464 48 446.1 48 424.1c0-11.92 3.74-21.82 11.18-29.51c16.18-16.52 37.37-30.99 63.02-43.05c11.75-22.83 21.94-46.04 30.33-69.14C136.2 242.4 136 208.4 136 208c0-22.05 17.95-40 40-40c22.06 0 40 17.95 40 40c0 24.1-7.227 55.75-8.938 62.63c-1.006 3.273-2.035 6.516-3.082 9.723c7.83 14.46 17.7 27.21 29.44 38.05C263.1 313.4 284.3 312.1 287.6 312H292zM156.5 354.6c17.98-6.5 36.13-11.44 52.92-15.19c-12.42-12.06-22.17-25.12-29.8-38.16C172.3 320.6 164.4 338.5 156.5 354.6zM292.9 368C299 368 304 363 304 356.9C304 349.4 298.6 344 292 344H288c-.3438 .0313-16.83 .9687-40.95 4.75c11.27 7 24.12 13.19 38.84 18.12C288 367.6 290.5 368 292.9 368z'/%3E%3C/svg%3E"); }
+    .fa-file-export { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 576 512'%3E%3Cpath d='M192 312C192 298.8 202.8 288 216 288H384V160H256c-17.67 0-32-14.33-32-32L224 0H48C21.49 0 0 21.49 0 48v416C0 490.5 21.49 512 48 512h288c26.51 0 48-21.49 48-48v-128H216C202.8 336 192 325.3 192 312zM256 0v128h128L256 0zM568.1 295l-80-80c-9.375-9.375-24.56-9.375-33.94 0s-9.375 24.56 0 33.94L494.1 288H384v48h110.1l-39.03 39.03C450.3 379.7 448 385.8 448 392s2.344 12.28 7.031 16.97c9.375 9.375 24.56 9.375 33.94 0l80-80C578.3 319.6 578.3 304.4 568.1 295z'/%3E%3C/svg%3E"); }
+    .fa-eraser { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M497.9 273.1c9.313-9.376 13.97-21.69 13.97-34s-4.655-24.63-13.97-34l-159.1-160C328.6 36.66 316.3 32 303.1 32c-12.31 0-24.62 4.656-33.1 13.97L13.97 301.1C4.655 311.4 0 323.7 0 335.1s4.655 24.63 13.97 34l95.1 96c8.965 8.965 21.17 14 33.85 14L499.1 480C506.6 480 512 474.6 512 467.1c0-28.72-23.28-52-52-52h-104.1L497.9 273.1zM195.4 211.4l137.3 137.3l-67.25 67.38H150.6L70.6 335.1L195.4 211.4z'/%3E%3C/svg%3E"); }
+    .fa-cut { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M335.7 278.3l-67.88 67.88l126.4 126.4c31.24 31.24 81.9 31.24 113.1 0c6.248-6.248 6.248-16.38 0-22.63L335.7 278.3zM507.3 62.06c6.248-6.248 6.248-16.38 0-22.63c-31.24-31.24-81.9-31.24-113.1 0L245.5 188.1l-31.17-31.17c18.01-41.03 10.46-90.55-23.13-124.1C169.3 10.94 140.7 0 111.1 0S54.67 10.94 32.8 32.8c-43.74 43.74-43.74 114.7 0 158.4C54.67 213.1 83.34 224 111.1 224c9.873 0 19.64-1.779 29.23-4.375L177.6 256L141.2 292.4C131.6 289.8 121.9 288 111.1 288c-28.66 0-57.33 10.93-79.2 32.8c-43.74 43.74-43.74 114.7 0 158.4C54.67 501.1 83.34 512 111.1 512s57.33-10.93 79.2-32.8c33.59-33.59 41.13-83.12 23.13-124.1L507.3 62.06zM112 160C85.49 160 64 138.5 64 112C64 85.49 85.46 64 112 64C138.5 64 160 85.46 160 112C160 138.5 138.5 160 112 160zM112 448C85.49 448 64 426.5 64 400C64 373.5 85.46 352 112 352C138.5 352 160 373.5 160 400C160 426.5 138.5 448 112 448z'/%3E%3C/svg%3E"); }
+    .fa-copy { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M384 96L384 0h-112c-26.51 0-48 21.49-48 48v288c0 26.51 21.49 48 48 48H464c26.51 0 48-21.49 48-48V128h-95.1C398.4 128 384 113.6 384 96zM416 0v96h96L416 0zM192 352V128h-144c-26.51 0-48 21.49-48 48v288c0 26.51 21.49 48 48 48h192c26.51 0 48-21.49 48-48L288 416h-32C220.7 416 192 387.3 192 352z'/%3E%3C/svg%3E"); }
+    .fa-compress-arrows-alt { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M200 287.1H64c-12.94 0-24.62 7.797-29.56 19.75c-4.969 11.97-2.219 25.72 6.937 34.87l30.06 30.06l-62.06 62.07c-12.49 12.5-12.5 32.75-.0012 45.25l22.62 22.62c12.5 12.5 32.76 12.5 45.26 .0012l62.06-62.07l30.06 30.06c6.125 6.125 14.31 9.375 22.62 9.375c4.125 0 8.281-.7969 12.25-2.437c11.97-4.953 19.75-16.62 19.75-29.56V311.1C224 298.7 213.3 287.1 200 287.1zM312 224h135.1c12.94 0 24.62-7.797 29.56-19.75c4.969-11.97 2.219-25.72-6.937-34.87l-30.06-30.06l62.06-62.07c12.5-12.5 12.5-32.76 .0003-45.26l-22.62-22.62c-12.5-12.5-32.76-12.5-45.26-.0003l-62.06 62.07l-30.06-30.06c-9.156-9.141-22.87-11.84-34.87-6.937C295.8 39.39 288 51.06 288 64v135.1C288 213.3 298.7 224 312 224zM204.3 34.44C192.3 29.47 178.5 32.22 169.4 41.38L139.3 71.44L77.25 9.374C64.75-3.123 44.49-3.123 31.1 9.374l-22.63 22.63c-12.49 12.49-12.49 32.75 .0018 45.25l62.07 62.06L41.38 169.4C35.25 175.5 32 183.7 32 192c0 4.125 .7969 8.281 2.438 12.25C39.39 216.2 51.07 224 64 224h135.1c13.25 0 23.1-10.75 23.1-23.1V64C224 51.06 216.2 39.38 204.3 34.44zM440.6 372.7l30.06-30.06c9.141-9.156 11.84-22.88 6.938-34.87C472.6 295.8 460.9 287.1 448 287.1h-135.1c-13.25 0-23.1 10.75-23.1 23.1v135.1c0 12.94 7.797 24.62 19.75 29.56c11.97 4.969 25.72 2.219 34.87-6.937l30.06-30.06l62.06 62.06c12.5 12.5 32.76 12.5 45.26 .0002l22.62-22.62c12.5-12.5 12.5-32.76 .0002-45.26L440.6 372.7z'/%3E%3C/svg%3E"); }
+    .fa-compress { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M128 320H32c-17.69 0-32 14.31-32 32s14.31 32 32 32h64v64c0 17.69 14.31 32 32 32s32-14.31 32-32v-96C160 334.3 145.7 320 128 320zM416 320h-96c-17.69 0-32 14.31-32 32v96c0 17.69 14.31 32 32 32s32-14.31 32-32v-64h64c17.69 0 32-14.31 32-32S433.7 320 416 320zM320 192h96c17.69 0 32-14.31 32-32s-14.31-32-32-32h-64V64c0-17.69-14.31-32-32-32s-32 14.31-32 32v96C288 177.7 302.3 192 320 192zM128 32C110.3 32 96 46.31 96 64v64H32C14.31 128 0 142.3 0 160s14.31 32 32 32h96c17.69 0 32-14.31 32-32V64C160 46.31 145.7 32 128 32z'/%3E%3C/svg%3E"); }
+    .fa-cog { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M499.5 332c0-5.66-3.112-11.13-8.203-14.07l-46.61-26.91C446.8 279.6 448 267.1 448 256s-1.242-23.65-3.34-35.02l46.61-26.91c5.092-2.941 8.203-8.411 8.203-14.07c0-14.1-41.98-99.04-63.86-99.04c-2.832 0-5.688 .7266-8.246 2.203l-46.72 26.98C362.9 94.98 342.4 83.1 320 75.16V21.28c0-7.523-5.162-14.28-12.53-15.82C290.8 1.977 273.7 0 256 0s-34.85 1.977-51.48 5.461C197.2 7.004 192 13.76 192 21.28v53.88C169.6 83.1 149.1 94.98 131.4 110.1L84.63 83.16C82.08 81.68 79.22 80.95 76.39 80.95c-19.72 0-63.86 81.95-63.86 99.04c0 5.66 3.112 11.13 8.203 14.07l46.61 26.91C65.24 232.4 64 244 64 256s1.242 23.65 3.34 35.02l-46.61 26.91c-5.092 2.941-8.203 8.411-8.203 14.07c0 14.1 41.98 99.04 63.86 99.04c2.832 0 5.688-.7266 8.246-2.203l46.72-26.98C149.1 417 169.6 428.9 192 436.8v53.88c0 7.523 5.162 14.28 12.53 15.82C221.2 510 238.3 512 255.1 512s34.85-1.977 51.48-5.461C314.8 504.1 320 498.2 320 490.7v-53.88c22.42-7.938 42.93-19.82 60.65-34.97l46.72 26.98c2.557 1.477 5.416 2.203 8.246 2.203C455.3 431 499.5 349.1 499.5 332zM256 336c-44.11 0-80-35.89-80-80S211.9 176 256 176s80 35.89 80 80S300.1 336 256 336z'/%3E%3C/svg%3E"); }
+    .fa-clipboard { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M336 64h-53.88C268.9 26.8 233.7 0 192 0S115.1 26.8 101.9 64H48C21.5 64 0 85.48 0 112v352C0 490.5 21.5 512 48 512h288c26.5 0 48-21.48 48-48v-352C384 85.48 362.5 64 336 64zM192 64c17.67 0 32 14.33 32 32c0 17.67-14.33 32-32 32S160 113.7 160 96C160 78.33 174.3 64 192 64zM272 224h-160C103.2 224 96 216.8 96 208C96 199.2 103.2 192 112 192h160C280.8 192 288 199.2 288 208S280.8 224 272 224z'/%3E%3C/svg%3E"); }
+    .fa-chevron-left { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath d='M224 480c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25l192-192c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25L77.25 256l169.4 169.4c12.5 12.5 12.5 32.75 0 45.25C240.4 476.9 232.2 480 224 480z'/%3E%3C/svg%3E"); }
+    .fa-check { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M480 128c0 8.188-3.125 16.38-9.375 22.62l-256 256C208.4 412.9 200.2 416 192 416s-16.38-3.125-22.62-9.375l-128-128C35.13 272.4 32 264.2 32 256c0-18.28 14.95-32 32-32c8.188 0 16.38 3.125 22.62 9.375L192 338.8l233.4-233.4C431.6 99.13 439.8 96 448 96C465.1 96 480 109.7 480 128z'/%3E%3C/svg%3E"); }
+    .fa-border-all { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M384 32C419.3 32 448 60.65 448 96V416C448 451.3 419.3 480 384 480H64C28.65 480 0 451.3 0 416V96C0 60.65 28.65 32 64 32H384zM384 96H256V224H384V96zM384 288H256V416H384V288zM192 224V96H64V224H192zM64 416H192V288H64V416z'/%3E%3C/svg%3E"); }
+    .fa-arrows-alt { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M512 256c0 6.797-2.891 13.28-7.938 17.84l-80 72C419.6 349.9 413.8 352 408 352c-3.312 0-6.625-.6875-9.766-2.078C389.6 346.1 384 337.5 384 328V288h-96v96l40-.0013c9.484 0 18.06 5.578 21.92 14.23s2.25 18.78-4.078 25.83l-72 80C269.3 509.1 262.8 512 255.1 512s-13.28-2.89-17.84-7.937l-71.1-80c-6.328-7.047-7.938-17.17-4.078-25.83s12.44-14.23 21.92-14.23l39.1 .0013V288H128v40c0 9.484-5.578 18.06-14.23 21.92C110.6 351.3 107.3 352 104 352c-5.812 0-11.56-2.109-16.06-6.156l-80-72C2.891 269.3 0 262.8 0 256s2.891-13.28 7.938-17.84l80-72C95 159.8 105.1 158.3 113.8 162.1C122.4 165.9 128 174.5 128 184V224h95.1V128l-39.1-.0013c-9.484 0-18.06-5.578-21.92-14.23S159.8 94.99 166.2 87.94l71.1-80c9.125-10.09 26.56-10.09 35.69 0l72 80c6.328 7.047 7.938 17.17 4.078 25.83s-12.44 14.23-21.92 14.23l-40 .0013V224H384V184c0-9.484 5.578-18.06 14.23-21.92c8.656-3.812 18.77-2.266 25.83 4.078l80 72C509.1 242.7 512 249.2 512 256z'/%3E%3C/svg%3E"); }
+    .fa-arrow-up { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M374.6 246.6C368.4 252.9 360.2 256 352 256s-16.38-3.125-22.62-9.375L224 141.3V448c0 17.69-14.33 31.1-31.1 31.1S160 465.7 160 448V141.3L54.63 246.6c-12.5 12.5-32.75 12.5-45.25 0s-12.5-32.75 0-45.25l160-160c12.5-12.5 32.75-12.5 45.25 0l160 160C387.1 213.9 387.1 234.1 374.6 246.6z'/%3E%3C/svg%3E"); }
+    .fa-arrow-right { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M438.6 278.6l-160 160C272.4 444.9 264.2 448 256 448s-16.38-3.125-22.62-9.375c-12.5-12.5-12.5-32.75 0-45.25L338.8 288H32C14.33 288 .0016 273.7 .0016 256S14.33 224 32 224h306.8l-105.4-105.4c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0l160 160C451.1 245.9 451.1 266.1 438.6 278.6z'/%3E%3C/svg%3E"); }
+    .fa-arrow-left { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M447.1 256C447.1 273.7 433.7 288 416 288H109.3l105.4 105.4c12.5 12.5 12.5 32.75 0 45.25C208.4 444.9 200.2 448 192 448s-16.38-3.125-22.62-9.375l-160-160c-12.5-12.5-12.5-32.75 0-45.25l160-160c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25L109.3 224H416C433.7 224 447.1 238.3 447.1 256z'/%3E%3C/svg%3E"); }
+    .fa-arrow-down { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M374.6 310.6l-160 160C208.4 476.9 200.2 480 192 480s-16.38-3.125-22.62-9.375l-160-160c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L160 370.8V64c0-17.69 14.33-31.1 31.1-31.1S224 46.31 224 64v306.8l105.4-105.4c12.5-12.5 32.75-12.5 45.25 0S387.1 298.1 374.6 310.6z'/%3E%3C/svg%3E"); }
+    .far.fa-circle { --fa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256s256-114.6 256-256S397.4 0 256 0zM256 464c-114.7 0-208-93.31-208-208S141.3 48 256 48s208 93.31 208 208S370.7 464 256 464z'/%3E%3C/svg%3E"); }
+    * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+    html, body { height: 100%; overflow: hidden; }
+    body { background: #f0f2f5; display: flex; justify-content: center; align-items: center; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; touch-action: none; }
+    .pizarra-wrapper { background: #ffffff; border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 4px 12px rgba(0,0,0,0.05); padding: 12px; display: inline-block; position: relative; transform-origin: center center; transition: transform 0.15s ease; }
+    .barra-superior { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.96); border-radius: 40px; padding: 6px 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid rgba(255,255,255,0.5); position: absolute; top: 18px; left: 18px; z-index: 20; pointer-events: auto; }
+    .iconos-barra-superior { display: flex; align-items: center; gap: 8px; overflow: hidden; max-width: 900px; opacity: 1; transition: max-width 0.3s ease, opacity 0.2s ease, margin 0.3s ease; }
+    .iconos-barra-superior.contraida { max-width:0; opacity:0; pointer-events:none; }
+    #btnToggleBarraSuperior i { transition: transform 0.3s ease; }
+    #btnToggleBarraSuperior.contraido i { transform: rotate(180deg); }
+    .agarre-barra { width: 22px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #9aa6b6; font-size: 14px; cursor: grab; touch-action: none; border-radius: 40px; transition: color 0.15s ease, background 0.15s ease; }
+    .agarre-barra:hover { color: #1a2634; background: rgba(0,0,0,0.06); }
+    .barra-superior.arrastrando { box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .barra-superior.arrastrando .agarre-barra { cursor: grabbing; color: #1a2634; }
+    /* Ventana de ayuda de instalación */
+    .modal-fondo { display: none; position: fixed; inset: 0; background: rgba(15,23,32,0.55); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-fondo.visible { display: flex; }
+    .modal-caja { background: #ffffff; border-radius: 22px; padding: 30px 32px; width: min(90vw, 400px); text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+    .modal-icono { width: 52px; height: 52px; border-radius: 50%; background: #eef1f5; color: #1a2634; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 14px; }
+    .modal-caja h3 { font-size: 1.15rem; color: #1a2634; margin-bottom: 8px; }
+    .modal-caja p { font-size: 0.9rem; color: #5a6a7a; margin-bottom: 18px; line-height: 1.5; }
+    .modal-botones { display: flex; gap: 10px; }
+    .btn-modal { flex: 1; padding: 11px; border-radius: 12px; border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; transition: all 0.15s ease; }
+    .btn-modal-primario { background: #1a2634; color: #ffffff; }
+    .btn-modal-primario:hover { background: #223349; }
+    .barra-superior .btn-icon { width: 32px; height: 32px; border: none; background: transparent; border-radius: 40px; color: #3a3f4b; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; touch-action: manipulation; }
+    .barra-superior .btn-icon:hover { background: rgba(0,0,0,0.06); transform: scale(1.05); }
+    .barra-superior .btn-icon:active { transform: scale(0.92); }
+    .barra-superior .btn-icon.activo { background: #d0d9e8; color: #1a2634; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+    .barra-superior .btn-icon:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+    .interruptor { display: inline-flex; align-items: center; cursor: pointer; margin: 0 2px; }
+    .interruptor input { display: none; }
+    .interruptor-riel { width: 34px; height: 20px; background: #cfd6e0; border-radius: 20px; position: relative; transition: background 0.2s ease; flex-shrink: 0; }
+    .interruptor-bola { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #ffffff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.2s ease; }
+    .interruptor input:checked + .interruptor-riel { background: #2563eb; }
+    .interruptor input:checked + .interruptor-riel .interruptor-bola { transform: translateX(14px); }
+    .interruptor.deshabilitado { opacity: 0.4; pointer-events: none; }
+    .pizarra-container { position: relative; width: 1200px; height: 700px; border-radius: 20px; overflow: hidden; background: #fafafa; box-shadow: inset 0 2px 8px rgba(0,0,0,0.04); touch-action: none; margin-top: 10px; }
+    .lupa-overlay { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,0.9); box-shadow: 0 6px 20px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(0,0,0,0.12); pointer-events: none; overflow: hidden; z-index: 50; display: none; }
+    .lupa-overlay canvas { width: 100%; height: 100%; display: block; }
+    .barra-pestanas { display: flex; align-items: center; gap: 6px; margin-top: 10px; width: 1200px; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 4px; scrollbar-width: thin; }
+    .barra-pestanas::-webkit-scrollbar { height: 6px; }
+    .barra-pestanas::-webkit-scrollbar-thumb { background: #d0d9e8; border-radius: 10px; }
+    .barra-pestanas::-webkit-scrollbar-track { background: transparent; }
+    .pestana { display: flex; align-items: center; gap: 8px; padding: 7px 10px 7px 14px; border-radius: 14px; background: #eef1f5; color: #5a6a7a; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; flex-shrink: 0; user-select: none; }
+    .pestana:hover { background: #e2e7ee; }
+    .pestana.activa { background: #1a2634; color: #ffffff; box-shadow: 0 3px 10px rgba(26,38,52,0.25); }
+    .pestana .cerrar-pestana { display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; opacity: 0.55; font-size: 0.75rem; line-height: 1; }
+    .pestana .cerrar-pestana:hover { opacity: 1; background: rgba(0,0,0,0.12); }
+    .pestana.activa .cerrar-pestana:hover { background: rgba(255,255,255,0.22); }
+    .btn-nueva-pestana { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #eef1f5; color: #5a6a7a; cursor: pointer; flex-shrink: 0; transition: all 0.15s ease; }
+    .btn-nueva-pestana:hover { background: #2563eb; color: #ffffff; transform: scale(1.08); }
+    .pizarra-viewport { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; transition: transform 0.1s ease-out; will-change: transform; }
+    .pizarra-viewport canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 20px; touch-action: none; pointer-events: none; }
+    #canvasFondo { background: transparent; z-index: 0; pointer-events: none; }
+    #canvasImagenFondo { background: transparent; z-index: 1; pointer-events: none; }
+    #canvasPrincipal { background: transparent; z-index: 2; pointer-events: auto; }
+    #canvasTemporal { background: transparent; z-index: 3; pointer-events: none; }
+    #canvasGrid { background: transparent; z-index: 4; pointer-events: none; opacity: 0.5; display: none; }
+    #canvasMarcador { background: transparent; z-index: 5; pointer-events: none; display: none; }
+    #marcoTablero { position: absolute; top: 0; left: 0; width: 1200px; height: 700px; border: 3px solid #000000; border-radius: 20px; box-sizing: border-box; pointer-events: none; z-index: 6; }
+    .fila-pizarron { display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; }
+    .barra-lateral { display: flex; flex-direction: column; align-items: center; gap: 6px; background: rgba(255,255,255,0.96); border-radius: 28px; padding: 10px 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); border: 1px solid rgba(255,255,255,0.5); touch-action: none; width: 48px; flex-shrink: 0; }
+    .barra-lateral .btn-icon { width: 34px; height: 34px; border: none; background: transparent; border-radius: 40px; color: #3a3f4b; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; touch-action: manipulation; flex-shrink: 0; }
+    .barra-lateral .btn-icon:hover { background: rgba(0,0,0,0.06); transform: scale(1.02); }
+    .barra-lateral .btn-icon:active { transform: scale(0.92); }
+    .barra-lateral .btn-icon.activo { background: #d0d9e8; color: #1a2634; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1); }
+    .barra-lateral .separador { width: 26px; height: 1px; background: #d0d7e2; margin: 4px 0; flex-shrink: 0; }
+    .grupo-herramientas { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+    .grupo-herramientas .toggle-grupo { background: transparent; border: none; color: #6a7a8a; font-size: 12px; cursor: pointer; touch-action: manipulation; padding: 2px 0; width: 100%; display: flex; justify-content: center; align-items: center; gap: 2px; }
+    .grupo-herramientas .toggle-grupo:hover { color: #1a2634; }
+    .grupo-herramientas.contraido .toggle-grupo i:first-child { transform: rotate(-90deg); }
+    .grupo-herramientas.contraido .iconos-grupo { display: none; }
+    .grupo-herramientas .iconos-grupo { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+    .floating-panel { display: none; position: fixed; background: rgba(255,255,255,0.96); border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,0.15); padding: 12px; border: 1px solid rgba(255,255,255,0.5); min-width: 140px; z-index: 999; flex-direction: column; gap: 8px; touch-action: auto; pointer-events: auto; }
+    .floating-panel.visible { display: flex; }
+    .floating-panel .grupo-colores { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .floating-panel .color-swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: 0.2s; touch-action: manipulation; }
+    .floating-panel .color-swatch:hover { transform: scale(1.15); }
+    .floating-panel .color-swatch.seleccionado { border-color: #1a2634; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1a2634; }
+    .floating-panel .grosor-group { display: flex; gap: 8px; justify-content: center; }
+    .floating-panel .grosor-btn { width: 36px; height: 36px; border-radius: 8px; border: 2px solid #d0d7e2; background: transparent; color: #1a2634; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.15s; touch-action: manipulation; display: flex; align-items: center; justify-content: center; }
+    .floating-panel .grosor-btn:hover { background: #eef2f7; }
+    .floating-panel .grosor-btn.seleccionado { border-color: #1a2634; background: #d0d9e8; }
+    .btn-cp-accion { width: 34px; height: 34px; font-size: 0.85rem; border: none; background: transparent; border-radius: 8px; color: #3a3f4b; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; touch-action: manipulation; }
+    .btn-cp-accion:hover { background: #eef2f7; }
+    .btn-cp-accion:active { transform: scale(0.92); }
+    .btn-cp-accion:disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
+    .btn-escalar { width: auto; min-width: 36px; height: 34px; border-radius: 8px; border: 2px solid #d0d7e2; background: transparent; color: #1a2634; font-weight: 600; font-size: 0.75rem; cursor: pointer; transition: 0.15s; touch-action: manipulation; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+    .btn-escalar:hover { background: #eef2f7; }
+    .btn-escalar:active { transform: scale(0.95); }
+    .separador-cp { width: 1px; height: 24px; background: #d0d7e2; margin: 0 4px; }
+    #btnCopiarCP.modo-copiar { background: #2d8f4a !important; color: #fff !important; border-color: #1a5a2a !important; box-shadow: 0 0 0 2px rgba(45,143,74,0.5) !important; }
+    #btnCortarCP.modo-cortar { background: #c2410c !important; color: #fff !important; border-color: #8a2e08 !important; box-shadow: 0 0 0 2px rgba(194,65,12,0.5) !important; }
+    .firma { position: absolute; bottom: 12px; right: 20px; z-index: 20; font-size: 13px; color: #8a96a8; background: rgba(255,255,255,0.7); padding: 4px 14px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.5); pointer-events: none; }
+    #indicadorZoom { font-size: 0.75rem; font-weight: 600; color: #3a3f4b; text-align: center; padding: 4px 0; width: 100%; background: rgba(0,0,0,0.04); border-radius: 12px; user-select: none; }
+  </style>
+</head>
+<body>
+<div class="pizarra-wrapper">
+
+  <!-- ===== ESTRUCTURA HTML ===== -->
+  <div class="fila-pizarron">
+    <!-- BARRA LATERAL -->
+    <div class="barra-lateral" id="barraLateral">
+      <div class="grupo-herramientas" id="grupo1">
+        <button class="toggle-grupo" id="toggleGrupo1"><i class="fas fa-chevron-down"></i> <i class="fas fa-paint-brush" style="font-size:12px;"></i></button>
+        <div class="iconos-grupo">
+          <button class="btn-icon" id="btnLapiz" data-herramienta="lapiz"><i class="fas fa-pencil-alt"></i></button>
+          <button class="btn-icon" id="btnResaltador" data-herramienta="resaltador"><i class="fas fa-highlighter"></i></button>
+          <button class="btn-icon" id="btnGoma" data-herramienta="goma"><i class="fas fa-eraser"></i></button>
+          <button class="btn-icon" id="btnLinea" data-herramienta="linea"><i class="fas fa-minus"></i></button>
+          <button class="btn-icon" id="btnRectangulo" data-herramienta="rectangulo"><i class="fas fa-border-all"></i></button>
+          <button class="btn-icon" id="btnCP" data-herramienta="cp" title="Selección: mover, copiar, pegar, eliminar"><i class="fas fa-vector-square"></i></button>
+        </div>
+      </div>
+      <div class="separador"></div>
+      <div class="grupo-herramientas" id="grupo2">
+        <button class="toggle-grupo" id="toggleGrupo2"><i class="fas fa-chevron-down"></i> <i class="fas fa-cog" style="font-size:12px;"></i></button>
+        <div class="iconos-grupo">
+          <button class="btn-icon" id="btnFondo" data-herramienta="fondo"><i class="fas fa-palette"></i></button>
+          <button class="btn-icon" id="btnGrid" data-herramienta="grid"><i class="fas fa-th"></i></button>
+          <button class="btn-icon" id="btnMover" data-herramienta="mover"><i class="fas fa-arrows-alt"></i></button>
+          <button class="btn-icon" id="btnZoomIn"><i class="fas fa-plus-circle"></i></button>
+          <button class="btn-icon" id="btnZoomOut"><i class="fas fa-minus-circle"></i></button>
+          <span id="indicadorZoom" style="font-size:0.75rem; font-weight:600; color:#3a3f4b; text-align:center; padding:2px 0; width:100%;">100%</span>
+          <button class="btn-icon" id="btnRestablecerVista" title="Restablecer vista al tamaño inicial"><i class="fas fa-compress-arrows-alt"></i></button>
+          <button class="btn-icon" id="btnLupa" data-herramienta="lupa" title="Lupa (radio 2.5cm)"><i class="fas fa-search-plus"></i></button>
+        </div>
+      </div>
+      <div class="separador"></div>
+      <button class="btn-icon activo" id="btnNeutro" data-herramienta="neutro" title="Modo neutro (no dibuja nada)"><i class="far fa-circle"></i></button>
+    </div>
+
+    <!-- BARRA SUPERIOR -->
+    <div class="barra-superior" id="barraSuperior">
+      <span class="agarre-barra" id="agarreBarraSuperior" title="Arrastra para mover el menú · doble clic para devolverlo a su lugar"><i class="fas fa-grip-vertical"></i></span>
+      <div class="separador-vertical"></div>
+      <button class="btn-icon" id="btnDeshacer" title="Deshacer" disabled><i class="fas fa-undo"></i></button>
+      <div class="separador-vertical"></div>
+      <button class="btn-icon" id="btnRehacer" title="Rehacer" disabled><i class="fas fa-redo"></i></button>
+      <div class="separador-vertical"></div>
+      <button class="btn-icon" id="btnToggleBarraSuperior" title="Contraer / expandir menú"><i class="fas fa-chevron-left"></i></button>
+      <div class="separador-vertical" id="separadorToggle"></div>
+      <div class="iconos-barra-superior" id="iconosBarraSuperior">
+        <button class="btn-icon" id="btnLapizTemporal" title="Lápiz temporal (anotación rápida, 4px)"><i class="fas fa-pen-nib"></i></button>
+        <button class="btn-icon" id="btnBorrarTemporal" title="Borrar anotaciones del lápiz temporal"><i class="fas fa-trash"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnImprimir" title="Imprimir pizarra"><i class="fas fa-print"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnGuardarCuaderno" title="Guardar (sobrescribe el archivo actual)"><i class="fas fa-save"></i></button>
+        <button class="btn-icon" id="btnGuardarComoCuaderno" title="Guardar como... (nuevo archivo .job)"><i class="fas fa-file-export"></i></button>
+        <button class="btn-icon" id="btnAbrirCuaderno" title="Abrir cuaderno (.job)"><i class="fas fa-folder-open"></i></button>
+        <input type="file" id="inputAbrirCuaderno" accept=".job,.pizarra,.json,application/json" style="display:none;">
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnImportarPDF" title="Importar PDF"><i class="fas fa-file-pdf"></i></button>
+        <input type="file" id="inputImportarPDF" accept=".pdf,application/pdf" style="display:none;">
+        <label class="interruptor" id="interruptorFondoImagen" title="Mostrar u ocultar el fondo importado">
+          <input type="checkbox" id="checkFondoImagen" checked>
+          <span class="interruptor-riel"><span class="interruptor-bola"></span></span>
+        </label>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnPegarImagen" title="Pegar imagen del portapapeles (Ctrl+C)"><i class="fas fa-clipboard"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnPantallaCompleta" title="Modo pantalla completa"><i class="fas fa-expand"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnActualizarMarcador" title="Actualizar y mostrar/ocultar el marcador"><i class="fas fa-sync-alt"></i></button>
+        <div class="separador-vertical"></div>
+        <button class="btn-icon" id="btnMoverIzquierda" title="Mover la vista a la izquierda"><i class="fas fa-arrow-left"></i></button>
+        <button class="btn-icon" id="btnMoverDerecha" title="Mover la vista a la derecha"><i class="fas fa-arrow-right"></i></button>
+        <button class="btn-icon" id="btnMoverArriba" title="Mover la vista hacia arriba"><i class="fas fa-arrow-up"></i></button>
+        <button class="btn-icon" id="btnMoverAbajo" title="Mover la vista hacia abajo"><i class="fas fa-arrow-down"></i></button>
+        <div class="separador-vertical" id="separadorInstalar"></div>
+        <button class="btn-icon" id="btnInstalarApp" title="Instalar Pizarrón JoB como aplicación (gratis)"><i class="fas fa-download"></i></button>
+      </div>
+    </div>
+
+    <!-- PIZARRÓN -->
+    <div class="pizarra-container" id="pizarraContainer">
+      <div class="pizarra-viewport" id="viewport">
+        <canvas id="canvasFondo" width="1200" height="700"></canvas>
+        <canvas id="canvasImagenFondo" width="1200" height="700"></canvas>
+        <canvas id="canvasPrincipal" width="1200" height="700"></canvas>
+        <canvas id="canvasTemporal" width="1200" height="700"></canvas>
+        <canvas id="canvasGrid" width="1200" height="700"></canvas>
+        <canvas id="canvasMarcador" width="1200" height="700"></canvas>
+        <div id="marcoTablero"></div>
+      </div>
+      <div class="lupa-overlay" id="lupaOverlay"><canvas id="lupaCanvas"></canvas></div>
+      <!-- PANELES FLOTANTES -->
+      <div class="floating-panel" id="panelLapiz">
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em;">COLOR</div>
+        <div class="grupo-colores" id="coloresLapiz">
+          <span class="color-swatch seleccionado" style="background:#1a1a1a;" data-color="#1a1a1a"></span>
+          <span class="color-swatch" style="background:#ffffff; border-color:#ccc;" data-color="#ffffff"></span>
+          <span class="color-swatch" style="background:#2563eb;" data-color="#2563eb"></span>
+          <span class="color-swatch" style="background:#dc2626;" data-color="#dc2626"></span>
+          <span class="color-swatch" style="background:#16a34a;" data-color="#16a34a"></span>
+          <span class="color-swatch" style="background:#e67e22;" data-color="#e67e22"></span>
+          <span class="color-swatch" style="background:#9333ea;" data-color="#9333ea"></span>
+        </div>
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em; margin-top:4px;">GROSOR</div>
+        <div class="grosor-group" id="grosorLapiz">
+          <button class="grosor-btn seleccionado" data-size="3">3</button>
+          <button class="grosor-btn" data-size="5">5</button>
+          <button class="grosor-btn" data-size="8">8</button>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelResaltador">
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em;">COLOR</div>
+        <div class="grupo-colores" id="coloresResaltador">
+          <span class="color-swatch seleccionado" style="background:#FFEB3B;" data-color="#FFEB3B" title="Amarillo"></span>
+          <span class="color-swatch" style="background:#76FF03;" data-color="#76FF03" title="Verde"></span>
+          <span class="color-swatch" style="background:#FF4FA3;" data-color="#FF4FA3" title="Rosa"></span>
+        </div>
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em; margin-top:4px;">GROSOR</div>
+        <div class="grosor-group" id="grosorResaltador">
+          <button class="grosor-btn seleccionado" data-size="15">15</button>
+          <button class="grosor-btn" data-size="30">30</button>
+          <button class="grosor-btn" data-size="45">45</button>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelGoma">
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em;">GROSOR DE LA GOMA</div>
+        <div class="grosor-group" id="grosorGomaGrupo">
+          <button class="grosor-btn seleccionado" data-size="25" title="Mediano">M</button>
+          <button class="grosor-btn" data-size="40" title="Grueso">G</button>
+          <button class="grosor-btn" data-size="60" title="Muy grueso">MG</button>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelFondo">
+        <div class="grupo-colores" id="coloresFondo">
+          <span class="color-swatch" style="background:#ffffff;" data-color="#ffffff"></span>
+          <span class="color-swatch" style="background:#f0f0f0;" data-color="#f0f0f0"></span>
+          <span class="color-swatch" style="background:#fce4b8;" data-color="#fce4b8"></span>
+          <span class="color-swatch seleccionado" style="background:#d9e8f5;" data-color="#d9e8f5"></span>
+          <span class="color-swatch" style="background:#c8e6c9;" data-color="#c8e6c9"></span>
+          <span class="color-swatch" style="background:#000000;" data-color="#000000"></span>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelLapizTemporal">
+        <div style="font-size:0.75rem; font-weight:600; color:#5a6a7a; text-align:center; letter-spacing:0.05em;">LÁPIZ TEMPORAL · 4px</div>
+        <div class="grupo-colores" id="coloresLapizTemporal">
+          <span class="color-swatch seleccionado" style="background:#E34234;" data-color="#E34234" title="Bermellón"></span>
+          <span class="color-swatch" style="background:#3F51B5;" data-color="#3F51B5" title="Azul índigo"></span>
+          <span class="color-swatch" style="background:#01796F;" data-color="#01796F" title="Verde pino"></span>
+        </div>
+      </div>
+      <div class="floating-panel" id="panelSeleccionCP" style="min-width:auto; pointer-events:auto; padding: 8px 12px;">
+        <div style="display:flex; gap:6px; justify-content:center; align-items:center;">
+          <button class="btn-cp-accion" id="btnCopiarCP" title="Copiar y mover (deja el original)"><i class="fas fa-copy"></i></button>
+          <button class="btn-cp-accion" id="btnCortarCP" title="Cortar y mover (quita el original)"><i class="fas fa-cut"></i></button>
+          <div class="separador-cp"></div>
+          <button class="btn-escalar" data-factor="0.5" title="Reducir al 50%">1/2</button>
+          <button class="btn-escalar" data-factor="0.75" title="Reducir al 75%">3/4</button>
+          <button class="btn-escalar" data-factor="1.25" title="Aumentar al 125%">5/4</button>
+          <div class="separador-cp"></div>
+          <button class="btn-cp-accion" id="btnPegarCP" title="Confirmar posición" disabled><i class="fas fa-check"></i></button>
+          <button class="btn-cp-accion" id="btnEliminarCP" title="Eliminar"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>
+      <div class="firma">https://sites.google.com/view/pizarron-job/inicio</div>
+    </div>
+  </div>
+  <div class="barra-pestanas" id="barraPestanas"></div>
+</div>
+
+<!-- ===== AYUDA DE INSTALACIÓN (cuando el navegador no ofrece el diálogo directo) ===== -->
+<div class="modal-fondo" id="modalInstalarFondo">
+  <div class="modal-caja">
+    <div class="modal-icono"><i class="fas fa-download"></i></div>
+    <h3>Instalar Pizarrón JoB</h3>
+    <p id="modalInstalarTexto"></p>
+    <div class="modal-botones">
+      <button class="btn-modal btn-modal-primario" id="btnCerrarInstalar">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================================================================
+// BLOQUE 3 – MÓDULO PIZARRA (COMPLETO)
+// ======================================================================
+const Pizarra = (() => {
+  const contenedor = document.getElementById('pizarraContainer');
+  const viewport = document.getElementById('viewport');
+  const canvasFondo = document.getElementById('canvasFondo');
+  const canvasImagenFondo = document.getElementById('canvasImagenFondo');
+  const canvasP = document.getElementById('canvasPrincipal');
+  const canvasT = document.getElementById('canvasTemporal');
+  const canvasGrid = document.getElementById('canvasGrid');
+  const canvasMarcador = document.getElementById('canvasMarcador');
+  const ctxFondo = canvasFondo.getContext('2d');
+  const ctxImagenFondo = canvasImagenFondo.getContext('2d');
+  const ctxP = canvasP.getContext('2d');
+  const ctxT = canvasT.getContext('2d');
+  const ctxGrid = canvasGrid.getContext('2d');
+
+  const W = 1200, H = 700;
+  canvasP.width = canvasT.width = canvasGrid.width = canvasFondo.width = canvasMarcador.width = canvasImagenFondo.width = W;
+  canvasP.height = canvasT.height = canvasGrid.height = canvasFondo.height = canvasMarcador.height = canvasImagenFondo.height = H;
+
+  let zoom = 1;
+  let panX = 0, panY = 0;
+  let isPanning = false;
+  let panStartX = 0, panStartY = 0;
+
+  let capaActiva = 'principal';
+  let herramientaActiva = 'lapiz';
+  let colorActivo = '#1a1a1a';
+  let grosorActivo = 3;
+  let opacidadActivo = 1;
+  let grosorGoma = 25;
+  let tamanoRect = 40;
+  let fondoColor = '#d9e8f5';
+
+  // Historial por instantáneas de lienzo: copiar y restaurar es inmediato.
+  // (Antes cada trazo generaba un PNG con toDataURL y cada "deshacer" lo decodificaba.)
+  const MAX_HIST = 10;
+  let history = [];
+  let historyIndex = -1;
+  const reservaLienzos = []; // lienzos descartados que se reutilizan para no crear/destruir memoria en cada trazo
+
+  function tomarInstantanea() {
+    let c = reservaLienzos.pop();
+    if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; }
+    const cx = c.getContext('2d');
+    cx.clearRect(0, 0, W, H);
+    cx.drawImage(canvasP, 0, 0);
+    return c;
+  }
+  function descartarInstantaneas(lista) {
+    lista.forEach(c => { if (reservaLienzos.length < 4) reservaLienzos.push(c); });
+  }
+
+  function guardarEstado() {
+    if (historyIndex < history.length - 1) descartarInstantaneas(history.splice(historyIndex + 1));
+    history.push(tomarInstantanea());
+    if (history.length > MAX_HIST) descartarInstantaneas(history.splice(0, history.length - MAX_HIST));
+    historyIndex = history.length - 1;
+    actualizarBotonesHistorial();
+    if (onCambioContenido) onCambioContenido();
+  }
+
+  function restaurarEstado(index) {
+    if (index < 0 || index >= history.length) return;
+    ctxP.clearRect(0, 0, W, H);
+    ctxP.drawImage(history[index], 0, 0);
+    historyIndex = index;
+    ctxT.clearRect(0, 0, W, H);
+    actualizarBotonesHistorial();
+    if (onCambioContenido) onCambioContenido();
+  }
+
+  function deshacer() { if (historyIndex > 0) restaurarEstado(historyIndex - 1); }
+  function rehacer() { if (historyIndex < history.length - 1) restaurarEstado(historyIndex + 1); }
+
+  function actualizarBotonesHistorial() {
+    const btnDeshacer = document.getElementById('btnDeshacer');
+    const btnRehacer = document.getElementById('btnRehacer');
+    if (btnDeshacer) btnDeshacer.disabled = (historyIndex <= 0);
+    if (btnRehacer) btnRehacer.disabled = (historyIndex >= history.length - 1);
+  }
+
+  function inicializarHistorial() {
+    descartarInstantaneas(history.splice(0));
+    history.push(tomarInstantanea());
+    historyIndex = 0;
+    actualizarBotonesHistorial();
+    if (onCambioContenido) onCambioContenido();
+  }
+
+  let isDrawing = false;
+  let lastX = 0, lastY = 0;
+  let startX = 0, startY = 0;
+  let gridVisible = false;
+  let resaltadorColor = '#FFEB3B';
+  let resaltadorGrosor = 15;
+  const RESALTADOR_OPACIDAD = 0.15;
+  let colorTemporal = '#E34234';
+  const GROSOR_TEMPORAL = 4;
+
+  function getCtx() { return capaActiva === 'principal' ? ctxP : ctxT; }
+  function getCanvas() { return capaActiva === 'principal' ? canvasP : canvasT; }
+  function getColorBorrado() { return capaActiva === 'principal' ? fondoColor : '#ffffff'; }
+  function limpiarTemporal() { ctxT.clearRect(0, 0, W, H); if (onCambioContenido) onCambioContenido(); }
+
+  function dibujarPunto(x, y, color, grosor, opacidad) {
+    const ctx = getCtx();
+    ctx.save();
+    ctx.globalAlpha = opacidad;
+    ctx.beginPath();
+    ctx.arc(x, y, grosor/2, 0, Math.PI*2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+  function dibujarLinea(x1, y1, x2, y2, color, grosor, opacidad) {
+    const ctx = getCtx();
+    ctx.save();
+    ctx.globalAlpha = opacidad;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = grosor;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+  function dibujarRectangulo(x, y, w, h, color, grosor, opacidad) {
+    const ctx = getCtx();
+    ctx.save();
+    ctx.globalAlpha = opacidad;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = grosor;
+    ctx.strokeRect(x, y, w, h);
+    ctx.restore();
+  }
+  function borrarRect(x, y, size) {
+    const ctx = getCtx();
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillRect(x - size/2, y - size/2, size, size);
+    ctx.restore();
+    guardarEstado();
+  }
+  function dibujarGridEnCanvas(ctx) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(150,150,150,0.5)';
+    ctx.lineWidth = 0.8;
+    const step = 40;
+    for (let x = 0; x <= W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.restore();
+  }
+  function toggleGrid() {
+    gridVisible = !gridVisible;
+    if (gridVisible) { canvasGrid.style.display = 'block'; ctxGrid.clearRect(0, 0, W, H); dibujarGridEnCanvas(ctxGrid); }
+    else { canvasGrid.style.display = 'none'; ctxGrid.clearRect(0, 0, W, H); }
+    return gridVisible;
+  }
+  function setFondo(color) {
+    fondoColor = color;
+    ctxFondo.save();
+    ctxFondo.fillStyle = color;
+    ctxFondo.fillRect(0, 0, W, H);
+    ctxFondo.restore();
+    if (onCambioContenido) onCambioContenido();
+  }
+  function actualizarTransform() {
+    viewport.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    if (onCambioTransform) onCambioTransform();
+  }
+
+  let tieneFondoImagen = false;
+  let fondoImagenVisible = true;
+  function setFondoImagen(dataUrl, callback) {
+    ctxImagenFondo.clearRect(0, 0, W, H);
+    tieneFondoImagen = !!dataUrl;
+    if (!dataUrl) { if (onCambioContenido) onCambioContenido(); if (callback) callback(); return; }
+    const img = new Image();
+    img.onload = () => { ctxImagenFondo.drawImage(img, 0, 0); if (onCambioContenido) onCambioContenido(); if (callback) callback(); };
+    img.src = dataUrl;
+  }
+  function mostrarFondoImagen(visible) {
+    fondoImagenVisible = visible;
+    canvasImagenFondo.style.display = (tieneFondoImagen && visible) ? 'block' : 'none';
+    if (onCambioContenido) onCambioContenido();
+  }
+  function tieneFondoImagenActivo() { return tieneFondoImagen && fondoImagenVisible; }
+  function getCanvasImagenFondo() { return canvasImagenFondo; }
+
+  function zoomIn() { zoom = Math.min(8, zoom * 1.15); actualizarTransform(); }
+  function zoomOut() { zoom = Math.max(0.25, zoom / 1.15); actualizarTransform(); }
+
+  function getCoords(e) {
+    const rect = contenedor.getBoundingClientRect();
+    const scaleX = W / rect.width;
+    const scaleY = H / rect.height;
+    let cx, cy;
+    if (e.touches) { cx = e.touches[0].clientX; cy = e.touches[0].clientY; e.preventDefault(); }
+    else { cx = e.clientX; cy = e.clientY; }
+    let x = (cx - rect.left) * scaleX;
+    let y = (cy - rect.top) * scaleY;
+    x = (x - panX) / zoom;
+    y = (y - panY) / zoom;
+    return { x, y };
+  }
+
+  function onPointerDown(e) {
+    if (herramientaActiva === 'cp') return;
+    const { x, y } = getCoords(e);
+    const tool = herramientaActiva;
+    if (tool === 'mover') {
+      isPanning = true;
+      viewport.style.transition = 'none'; // sigue al dedo/mouse sin retraso
+      const ev = e.touches ? e.touches[0] : e;
+      panStartX = ev.clientX; panStartY = ev.clientY;
+      return;
+    }
+    if (tool === 'borradorRect') { borrarRect(x, y, tamanoRect); return; }
+    if (tool === 'linea' || tool === 'rectangulo') {
+      isDrawing = true;
+      startX = x; startY = y; lastX = x; lastY = y;
+      ctxT.clearRect(0, 0, W, H);
+      return;
+    }
+    isDrawing = true;
+    lastX = x; lastY = y; startX = x; startY = y;
+    if (tool === 'goma') {
+      const ctx = getCtx();
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, grosorGoma/2, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    } else if (tool === 'lapiz') {
+      dibujarPunto(x, y, colorActivo, (capaActiva === 'principal') ? grosorActivo : 3, (capaActiva === 'principal') ? opacidadActivo : 1);
+    } else if (tool === 'resaltador') {
+      dibujarPunto(x, y, resaltadorColor, resaltadorGrosor, RESALTADOR_OPACIDAD);
+    } else if (tool === 'lapizTemporal') {
+      dibujarPunto(x, y, colorTemporal, GROSOR_TEMPORAL, 1);
+    }
+  }
+
+  function onPointerMove(e) {
+    if (herramientaActiva === 'cp') return;
+    const { x, y } = getCoords(e);
+    const tool = herramientaActiva;
+    if (isPanning) {
+      const ev = e.touches ? e.touches[0] : e;
+      panX += ev.clientX - panStartX;
+      panY += ev.clientY - panStartY;
+      panStartX = ev.clientX;
+      panStartY = ev.clientY;
+      actualizarTransform();
+      return;
+    }
+    if (!isDrawing) return;
+    if (tool === 'linea' || tool === 'rectangulo') {
+      lastX = x; lastY = y;
+      ctxT.clearRect(0, 0, W, H);
+      const grosor = (capaActiva === 'principal') ? grosorActivo : 3;
+      const opacidad = (capaActiva === 'principal') ? opacidadActivo : 1;
+      ctxT.save();
+      ctxT.globalAlpha = opacidad;
+      ctxT.strokeStyle = colorActivo;
+      ctxT.lineWidth = grosor;
+      ctxT.lineCap = 'round';
+      ctxT.lineJoin = 'round';
+      if (tool === 'linea') { ctxT.beginPath(); ctxT.moveTo(startX, startY); ctxT.lineTo(x, y); ctxT.stroke(); }
+      else { const w = x - startX, h = y - startY; ctxT.strokeRect(startX, startY, w, h); }
+      ctxT.restore();
+      return;
+    }
+    if (tool === 'lapiz' || tool === 'resaltador' || tool === 'goma' || tool === 'lapizTemporal') {
+      const ctx = getCtx();
+      if (tool === 'goma') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = grosorGoma;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        let color, grosor, opacidad;
+        if (tool === 'lapiz') { color = colorActivo; grosor = (capaActiva === 'principal') ? grosorActivo : 3; opacidad = (capaActiva === 'principal') ? opacidadActivo : 1; }
+        else if (tool === 'lapizTemporal') { color = colorTemporal; grosor = GROSOR_TEMPORAL; opacidad = 1; }
+        else { color = resaltadorColor; grosor = resaltadorGrosor; opacidad = RESALTADOR_OPACIDAD; }
+        dibujarLinea(lastX, lastY, x, y, color, grosor, opacidad);
+      }
+      lastX = x; lastY = y;
+    }
+  }
+
+  function onPointerUp(e) {
+    if (herramientaActiva === 'cp') return;
+    const tool = herramientaActiva;
+    if (isPanning) { isPanning = false; viewport.style.transition = ''; return; }
+    if (!isDrawing) { if (tool === 'linea' || tool === 'rectangulo') ctxT.clearRect(0, 0, W, H); return; }
+    isDrawing = false;
+    if (tool === 'linea' || tool === 'rectangulo') {
+      const ctx = getCtx();
+      const grosor = (capaActiva === 'principal') ? grosorActivo : 3;
+      const opacidad = (capaActiva === 'principal') ? opacidadActivo : 1;
+      ctx.save();
+      ctx.globalAlpha = opacidad;
+      ctx.strokeStyle = colorActivo;
+      ctx.lineWidth = grosor;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (tool === 'linea') { ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(lastX, lastY); ctx.stroke(); }
+      else { const w = lastX - startX, h = lastY - startY; ctx.strokeRect(startX, startY, w, h); }
+      ctx.restore();
+      ctxT.clearRect(0, 0, W, H);
+      guardarEstado();
+    } else if (tool === 'lapiz' || tool === 'resaltador' || tool === 'goma') {
+      guardarEstado();
+    } else if (tool === 'lapizTemporal') {
+      if (onCambioContenido) onCambioContenido();
+    }
+  }
+
+  function addEvent(el, type, handler) {
+    el.addEventListener(type, handler);
+    if (type === 'mousedown') el.addEventListener('touchstart', handler, { passive: false });
+    if (type === 'mousemove') { window.addEventListener('touchmove', handler, { passive: false }); el.addEventListener('touchmove', handler, { passive: false }); }
+    if (type === 'mouseup') { window.addEventListener('touchend', handler, { passive: false }); el.addEventListener('touchend', handler, { passive: false }); }
+  }
+  addEvent(contenedor, 'mousedown', onPointerDown);
+  addEvent(window, 'mousemove', onPointerMove);
+  addEvent(window, 'mouseup', onPointerUp);
+
+  function setHerramienta(tool, capa) {
+    herramientaActiva = tool;
+    capaActiva = capa;
+    canvasT.style.pointerEvents = (capa === 'temporal') ? 'auto' : 'none';
+    canvasP.style.pointerEvents = (capa === 'principal') ? 'auto' : 'none';
+    ctxT.clearRect(0, 0, W, H);
+  }
+
+  function setResaltadorColor(color) { resaltadorColor = color; }
+  function setResaltadorGrosor(grosor) { resaltadorGrosor = grosor; }
+  function getTransform() { return { panX, panY, zoom }; }
+  function moverVista(dx, dy) { panX += dx; panY += dy; actualizarTransform(); }
+  function setTransformCompleta(nuevoZoom, nuevoPanX, nuevoPanY) { zoom = nuevoZoom; panX = nuevoPanX; panY = nuevoPanY; actualizarTransform(); }
+  function getColorFondo() { return fondoColor; }
+  function getCanvasPrincipal() { return canvasP; }
+  function getCanvasTemporal() { return canvasT; }
+  function getCanvasFondo() { return canvasFondo; }
+  function getCanvasGrid() { return canvasGrid; }
+  function getContenedor() { return contenedor; }
+  function estaDibujando() { return isDrawing; }
+  function getPuntoDeCentroEnTablero() {
+    const rect = contenedor.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const scaleX = W / rect.width;
+    const scaleY = H / rect.height;
+    let x = (cx - rect.left) * scaleX;
+    let y = (cy - rect.top) * scaleY;
+    x = (x - panX) / zoom;
+    y = (y - panY) / zoom;
+    return { x, y };
+  }
+
+  let onCambioContenido = null;
+  let onCambioTransform = null;
+  function setOnCambioContenido(fn) { onCambioContenido = fn; }
+  function setOnCambioTransform(fn) { onCambioTransform = fn; }
+
+  return {
+    setHerramienta,
+    setColor(c) { colorActivo = c; },
+    setGrosor(v, capa) { if (capa === 'principal') grosorActivo = parseFloat(v); },
+    setOpacidad(v, capa) { if (capa === 'principal') opacidadActivo = parseFloat(v) / 100; },
+    setGrosorGoma(s) { grosorGoma = s; },
+    setTamanoRect(s) { tamanoRect = s; },
+    setResaltadorColor,
+    setResaltadorGrosor,
+    setColorTemporal(c) { colorTemporal = c; },
+    zoomIn,
+    zoomOut,
+    deshacer,
+    rehacer,
+    guardarEstado,
+    limpiarTemporal,
+    toggleGrid,
+    setFondo,
+    setFondoImagen,
+    mostrarFondoImagen,
+    tieneFondoImagenActivo,
+    getCanvasImagenFondo,
+    getCanvas,
+    ctxT,
+    W,
+    H,
+    getTransform,
+    moverVista,
+    setTransformCompleta,
+    getColorFondo,
+    getCanvasPrincipal,
+    getCanvasTemporal,
+    getCanvasFondo,
+    getCanvasGrid,
+    getContenedor,
+    estaDibujando,
+    getPuntoDeCentroEnTablero,
+    setOnCambioContenido,
+    setOnCambioTransform,
+    actualizarBotonesHistorial,
+    inicializarHistorial,
+  };
+})();
+
+// ======================================================================
+// BLOQUE 4 – SELECTION MANAGER (MANITA)
+// ======================================================================
+class SelectionManager {
+  constructor(opciones) {
+    this.canvasP = opciones.canvasPrincipal;
+    this.canvasT = opciones.canvasTemporal;
+    this.contenedor = opciones.contenedor;
+    this.obtenerColorFondo = opciones.obtenerColorFondo || (() => '#ffffff');
+    this.pintarFondoEnRect = opciones.pintarFondoEnRect || ((ctx, x, y, w, h) => {
+      ctx.save(); ctx.fillStyle = this.obtenerColorFondo(); ctx.fillRect(x, y, w, h); ctx.restore();
+    });
+    this.guardarEstado = opciones.guardarEstado || (() => {});
+    this.handleSize = opciones.handleSize || 12;
+    this.getTransform = opciones.getTransform || (() => ({ panX: 0, panY: 0, zoom: 1 }));
+
+    this.ctxP = this.canvasP.getContext('2d');
+    this.ctxT = this.canvasT.getContext('2d');
+    this.W = this.canvasP.width;
+    this.H = this.canvasP.height;
+
+    this.seleccion = null;
+    this.portapapeles = null;
+    this.activo = false;
+
+    this.isSelecting = false;
+    this.selectionDrag = null;
+    this.resizeHandle = null;
+    this.startX = 0;
+    this.startY = 0;
+
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+
+    this._onPointerDown = this._onPointerDown.bind(this);
+    this._onPointerMove = this._onPointerMove.bind(this);
+    this._onPointerUp = this._onPointerUp.bind(this);
+  }
+
+  activar() {
+    if (this.activo) return;
+    this.activo = true;
+    this._addEvent(this.contenedor, 'pointerdown', this._onPointerDown);
+    this._addEvent(window, 'pointermove', this._onPointerMove);
+    this._addEvent(window, 'pointerup', this._onPointerUp);
+    this.limpiarSeleccion();
+    console.log('🔍 Selección normal activada');
+  }
+
+  desactivar() {
+    if (!this.activo) return;
+    this.activo = false;
+    this._removeEvent(this.contenedor, 'pointerdown', this._onPointerDown);
+    this._removeEvent(window, 'pointermove', this._onPointerMove);
+    this._removeEvent(window, 'pointerup', this._onPointerUp);
+    this.limpiarSeleccion();
+    console.log('🔍 Selección normal desactivada');
+  }
+
+  limpiarSeleccion() {
+    this.seleccion = null;
+    this.isSelecting = false;
+    this.selectionDrag = null;
+    this.resizeHandle = null;
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+  }
+
+  dibujarSeleccion() {
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    if (!this.seleccion) return;
+    const { x, y, w, h } = this.seleccion;
+    this.ctxT.save();
+    this.ctxT.setLineDash([6, 6]);
+    this.ctxT.strokeStyle = '#2c6b9e';
+    this.ctxT.lineWidth = 2;
+    this.ctxT.strokeRect(x, y, w, h);
+    this.ctxT.restore();
+    const handles = this._getHandles(x, y, w, h);
+    this.ctxT.save();
+    this.ctxT.fillStyle = '#2c6b9e';
+    handles.forEach(h => {
+      this.ctxT.fillRect(h.x - this.handleSize/2, h.y - this.handleSize/2,
+                         this.handleSize, this.handleSize);
+    });
+    this.ctxT.restore();
+  }
+
+  _getHandles(x, y, w, h) {
+    return [
+      { x, y, id: 'tl' },
+      { x: x + w/2, y, id: 't' },
+      { x: x + w, y, id: 'tr' },
+      { x: x + w, y: y + h/2, id: 'r' },
+      { x: x + w, y: y + h, id: 'br' },
+      { x: x + w/2, y: y + h, id: 'b' },
+      { x, y: y + h, id: 'bl' },
+      { x, y: y + h/2, id: 'l' }
+    ];
+  }
+
+  _getHandleAt(x, y) {
+    if (!this.seleccion) return null;
+    const handles = this._getHandles(this.seleccion.x, this.seleccion.y, this.seleccion.w, this.seleccion.h);
+    const half = this.handleSize / 2;
+    for (let h of handles) {
+      if (Math.abs(x - h.x) < half && Math.abs(y - h.y) < half) return h.id;
+    }
+    return null;
+  }
+
+  _getCoords(e) {
+    const rect = this.contenedor.getBoundingClientRect();
+    const scaleX = this.W / rect.width;
+    const scaleY = this.H / rect.height;
+    let clientX, clientY;
+    if (e.touches) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+      e.preventDefault();
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    let x = (clientX - rect.left) * scaleX;
+    let y = (clientY - rect.top) * scaleY;
+    const transform = this.getTransform();
+    x = (x - transform.panX) / transform.zoom;
+    y = (y - transform.panY) / transform.zoom;
+    return { x, y };
+  }
+
+  _onPointerDown(e) {
+    if (!this.activo) return;
+    const { x, y } = this._getCoords(e);
+    if (this.seleccion) {
+      const handle = this._getHandleAt(x, y);
+      if (handle) {
+        this.resizeHandle = handle;
+        this.selectionDrag = 'resize';
+        this.startX = x;
+        this.startY = y;
+        this._iniciarArrastreContenido();
+        return;
+      }
+      if (x >= this.seleccion.x && x <= this.seleccion.x + this.seleccion.w &&
+          y >= this.seleccion.y && y <= this.seleccion.y + this.seleccion.h) {
+        this.selectionDrag = 'move';
+        this.startX = x;
+        this.startY = y;
+        this._iniciarArrastreContenido();
+        return;
+      }
+      this.limpiarSeleccion();
+    }
+    this.isSelecting = true;
+    this.startX = x;
+    this.startY = y;
+    this.seleccion = { x, y, w: 0, h: 0 };
+  }
+
+  _onPointerMove(e) {
+    if (!this.activo) return;
+    const { x, y } = this._getCoords(e);
+    if (this.isSelecting) {
+      const dx = x - this.startX;
+      const dy = y - this.startY;
+      this.seleccion.w = dx;
+      this.seleccion.h = dy;
+      this.dibujarSeleccion();
+      return;
+    }
+    if (this.selectionDrag === 'move') {
+      const dx = x - this.startX;
+      const dy = y - this.startY;
+      this._moverSeleccionConContenido(dx, dy);
+      this.startX = x;
+      this.startY = y;
+      return;
+    }
+    if (this.selectionDrag === 'resize') {
+      this._redimensionarSeleccionConContenido(this.resizeHandle, x, y);
+      this.startX = x;
+      this.startY = y;
+      return;
+    }
+  }
+
+  _onPointerUp(e) {
+    if (!this.activo) return;
+    if (this.isSelecting) {
+      this.isSelecting = false;
+      let { x, y, w, h } = this.seleccion;
+      if (w < 0) { x += w; w = -w; }
+      if (h < 0) { y += h; h = -h; }
+      if (w < 5 || h < 5) {
+        this.limpiarSeleccion();
+      } else {
+        this.seleccion = { x, y, w, h };
+        this.dibujarSeleccion();
+      }
+      return;
+    }
+    if (this.selectionDrag) {
+      this._finalizarArrastreContenido();
+      this.selectionDrag = null;
+      this.resizeHandle = null;
+    }
+  }
+
+  _iniciarArrastreContenido() {
+    if (!this.seleccion) return;
+    const { x, y, w, h } = this.seleccion;
+    const imgData = this.ctxP.getImageData(x, y, w, h);
+    this.dragTempCanvas = document.createElement('canvas');
+    this.dragTempCanvas.width = w;
+    this.dragTempCanvas.height = h;
+    this.dragTempCanvas.getContext('2d').putImageData(imgData, 0, 0);
+    this.dragOriginalRect = { x, y, w, h };
+    this.dragCurrentRect = { x, y, w, h };
+  }
+
+  _moverSeleccionConContenido(dx, dy) {
+    if (!this.dragTempCanvas || !this.dragCurrentRect) return;
+    const { w, h } = this.dragCurrentRect;
+    const newX = this.dragCurrentRect.x + dx;
+    const newY = this.dragCurrentRect.y + dy;
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    const { x: origX, y: origY, w: origW, h: origH } = this.dragOriginalRect;
+    this.pintarFondoEnRect(this.ctxT, origX, origY, origW, origH);
+    this.ctxT.drawImage(this.dragTempCanvas, newX, newY, w, h);
+    this.seleccion.x = newX;
+    this.seleccion.y = newY;
+    this.dragCurrentRect = { x: newX, y: newY, w, h };
+    this.dibujarSeleccion();
+  }
+
+  _redimensionarSeleccionConContenido(handle, x, y) {
+    if (!this.seleccion || !this.dragTempCanvas || !this.dragOriginalRect) return;
+    let { x: sx, y: sy, w, h } = this.dragOriginalRect;
+    const origX = sx, origY = sy, origW = w, origH = h;
+    switch (handle) {
+      case 'tl': sx = x; sy = y; w = origX + origW - x; h = origY + origH - y; break;
+      case 't':  sy = y; h = origY + origH - y; break;
+      case 'tr': w = x - origX; h = origY + origH - y; break;
+      case 'r':  w = x - origX; break;
+      case 'br': w = x - origX; h = y - origY; break;
+      case 'b':  h = y - origY; break;
+      case 'bl': sx = x; w = origX + origW - x; h = y - origY; break;
+      case 'l':  sx = x; w = origX + origW - x; break;
+      default: return;
+    }
+    if (w < 5) w = 5;
+    if (h < 5) h = 5;
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    this.pintarFondoEnRect(this.ctxT, origX, origY, origW, origH);
+    this.ctxT.drawImage(this.dragTempCanvas, sx, sy, w, h);
+    this.seleccion = { x: sx, y: sy, w, h };
+    this.dragCurrentRect = { x: sx, y: sy, w, h };
+    this.dibujarSeleccion();
+  }
+
+  _finalizarArrastreContenido() {
+    if (!this.dragTempCanvas || !this.dragOriginalRect) return;
+    const { x: origX, y: origY, w: origW, h: origH } = this.dragOriginalRect;
+    const { x: newX, y: newY, w: newW, h: newH } = this.seleccion;
+    this.ctxP.clearRect(origX, origY, origW, origH);
+    this.ctxP.drawImage(this.dragTempCanvas, newX, newY, newW, newH);
+    this.guardarEstado();
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+    this.dibujarSeleccion();
+  }
+
+  _addEvent(el, type, handler) {
+    el.addEventListener(type, handler);
+    if (type === 'pointerdown') {
+      el.addEventListener('touchstart', handler, { passive: false });
+    }
+    if (type === 'pointermove') {
+      window.addEventListener('touchmove', handler, { passive: false });
+      el.addEventListener('touchmove', handler, { passive: false });
+    }
+    if (type === 'pointerup') {
+      window.addEventListener('touchend', handler, { passive: false });
+      el.addEventListener('touchend', handler, { passive: false });
+    }
+  }
+
+  _removeEvent(el, type, handler) {
+    el.removeEventListener(type, handler);
+    if (type === 'pointerdown') {
+      el.removeEventListener('touchstart', handler);
+    }
+    if (type === 'pointermove') {
+      window.removeEventListener('touchmove', handler);
+      el.removeEventListener('touchmove', handler);
+    }
+    if (type === 'pointerup') {
+      window.removeEventListener('touchend', handler);
+      el.removeEventListener('touchend', handler);
+    }
+  }
+}
+
+// ======================================================================
+// BLOQUE 5 – SELECTION MANAGER CP (PRECISIÓN TÁCTIL)
+// ======================================================================
+class SelectionManagerCP {
+  constructor(opciones) {
+    this.canvasP = opciones.canvasPrincipal;
+    this.canvasT = opciones.canvasTemporal;
+    this.contenedor = opciones.contenedor;
+    this.obtenerColorFondo = opciones.obtenerColorFondo || (() => '#ffffff');
+    this.pintarFondoEnRect = opciones.pintarFondoEnRect || ((ctx, x, y, w, h) => {
+      ctx.save(); ctx.fillStyle = this.obtenerColorFondo(); ctx.fillRect(x, y, w, h); ctx.restore();
+    });
+    this.guardarEstado = opciones.guardarEstado || (() => {});
+    this.getTransform = opciones.getTransform || (() => ({ panX: 0, panY: 0, zoom: 1 }));
+
+    this.ctxP = this.canvasP.getContext('2d');
+    this.ctxT = this.canvasT.getContext('2d');
+    this.W = this.canvasP.width;
+    this.H = this.canvasP.height;
+
+    this.seleccion = null;
+    this.tipoOperacion = null;
+    this.activo = false;
+
+    this.isSelecting = false;
+    this.selectionDrag = null;
+    this.startX = 0;
+    this.startY = 0;
+
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+
+    this.panel = document.getElementById('panelSeleccionCP');
+    this.btnCopiar = document.getElementById('btnCopiarCP');
+    this.btnCortar = document.getElementById('btnCortarCP');
+    this.btnPegar = document.getElementById('btnPegarCP');
+    this.btnEliminar = document.getElementById('btnEliminarCP');
+    this.botonesEscalar = document.querySelectorAll('.btn-escalar');
+
+    this._onPointerDown = this._onPointerDown.bind(this);
+    this._onPointerMove = this._onPointerMove.bind(this);
+    this._onPointerUp = this._onPointerUp.bind(this);
+  }
+
+  activar() {
+    if (this.activo) return;
+    this.activo = true;
+    this._addEvent(this.contenedor, 'pointerdown', this._onPointerDown);
+    this._addEvent(window, 'pointermove', this._onPointerMove);
+    this._addEvent(window, 'pointerup', this._onPointerUp);
+    this.limpiarSeleccion();
+    console.log('🔍 Selección CP activada');
+  }
+
+  desactivar() {
+    if (!this.activo) return;
+    this.activo = false;
+    this._removeEvent(this.contenedor, 'pointerdown', this._onPointerDown);
+    this._removeEvent(window, 'pointermove', this._onPointerMove);
+    this._removeEvent(window, 'pointerup', this._onPointerUp);
+    this.limpiarSeleccion();
+    console.log('🔍 Selección CP desactivada');
+  }
+
+  limpiarSeleccion() {
+    this.seleccion = null;
+    this.isSelecting = false;
+    this.selectionDrag = null;
+    this.dragTempCanvas = null;
+    this.dragOriginalRect = null;
+    this.dragCurrentRect = null;
+    this.tipoOperacion = null;
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    if (this.panel) this.panel.classList.remove('visible');
+    this.actualizarBotonesPanel();
+  }
+
+  actualizarBotonesPanel() {
+    const enOperacion = !!this.tipoOperacion;
+    [this.btnCopiar, this.btnCortar, this.btnEliminar].forEach(b => { if (b) b.disabled = enOperacion; });
+    this.botonesEscalar.forEach(b => b.disabled = !enOperacion);
+    if (this.btnPegar) this.btnPegar.disabled = !enOperacion;
+    if (this.btnCopiar) this.btnCopiar.classList.toggle('modo-copiar', this.tipoOperacion === 'copiar');
+    if (this.btnCortar) this.btnCortar.classList.toggle('modo-cortar', this.tipoOperacion === 'cortar');
+    this.canvasT.style.cursor = enOperacion ? 'move' : '';
+  }
+
+  _prepararOperacion(tipo) {
+    if (!this.seleccion || this.tipoOperacion) return;
+    let { x, y, w, h } = this.seleccion;
+    if (w < 0) { x += w; w = -w; }
+    if (h < 0) { y += h; h = -h; }
+    if (w < 2 || h < 2) return;
+    
+    this.seleccion = { x, y, w, h };
+    const imgData = this.ctxP.getImageData(x, y, w, h);
+    this.dragTempCanvas = document.createElement('canvas');
+    this.dragTempCanvas.width = w;
+    this.dragTempCanvas.height = h;
+    this.dragTempCanvas.getContext('2d').putImageData(imgData, 0, 0);
+    this.dragOriginalRect = { x, y, w, h };
+    this.dragCurrentRect = { x, y, w, h };
+    this.tipoOperacion = tipo;
+    this.actualizarBotonesPanel();
+    this.dibujarSeleccion();
+  }
+
+  copiar() { this._prepararOperacion('copiar'); }
+  cortar() { this._prepararOperacion('cortar'); }
+
+  escalar(factor) {
+    if (!this.tipoOperacion || !this.dragTempCanvas || !this.dragOriginalRect) return;
+    const { x, y } = this.dragCurrentRect;
+    const newW = this.dragOriginalRect.w * factor;
+    const newH = this.dragOriginalRect.h * factor;
+    this.dragCurrentRect = { x, y, w: newW, h: newH };
+    this.seleccion = { ...this.dragCurrentRect };
+    this.dibujarSeleccion();
+  }
+
+  pegar(callback) {
+    if (!this.tipoOperacion || !this.dragTempCanvas || !this.dragCurrentRect) {
+      if (callback) callback();
+      return;
+    }
+    if (this.tipoOperacion === 'cortar') {
+      const { x, y, w, h } = this.dragOriginalRect;
+      this.ctxP.clearRect(x, y, w, h);
+    }
+    const { x, y, w, h } = this.dragCurrentRect;
+    this.ctxP.drawImage(this.dragTempCanvas, x, y, w, h);
+    this.guardarEstado();
+    this.limpiarSeleccion();
+    if (callback) callback();
+  }
+
+  eliminar(callback) {
+    if (!this.seleccion || this.tipoOperacion) { if (callback) callback(); return; }
+    let { x, y, w, h } = this.seleccion;
+    if (w < 0) { x += w; w = -w; }
+    if (h < 0) { y += h; h = -h; }
+    this.ctxP.clearRect(x, y, w, h);
+    this.guardarEstado();
+    this.limpiarSeleccion();
+    if (callback) callback();
+  }
+
+  dibujarSeleccion() {
+    this.ctxT.clearRect(0, 0, this.W, this.H);
+    if (!this.seleccion) {
+      if (this.panel) this.panel.classList.remove('visible');
+      return;
+    }
+
+    if (this.tipoOperacion && this.dragTempCanvas && this.dragCurrentRect) {
+      const { x: ox, y: oy, w: ow, h: oh } = this.dragOriginalRect;
+      
+      // Si es "cortar", tapamos el original para que dé el efecto de que fue extraído.
+      // Si es "copiar", NO tapamos el original, permitiendo que se vea al 100% en el canvas principal.
+      if (this.tipoOperacion === 'cortar') {
+        this.pintarFondoEnRect(this.ctxT, ox, oy, ow, oh);
+      }
+      
+      // Dibujamos la "copia fantasma" (la que se mueve) al 50% de opacidad.
+      this.ctxT.save();
+      this.ctxT.globalAlpha = 0.5;
+      const { x, y, w, h } = this.dragCurrentRect;
+      this.ctxT.drawImage(this.dragTempCanvas, x, y, w, h);
+      this.ctxT.restore();
+    }
+
+    // Dibujamos el recuadro de selección punteado
+    const { x, y, w, h } = this.seleccion;
+    this.ctxT.save();
+    this.ctxT.setLineDash([6, 6]);
+    this.ctxT.strokeStyle = '#2c6b9e';
+    this.ctxT.lineWidth = 2;
+    this.ctxT.strokeRect(x, y, w, h);
+    this.ctxT.restore();
+
+    // Mostramos el panel de acciones si hay una selección válida
+    if (this.panel) {
+      this.panel.classList.add('visible');
+      this.panel.style.display = 'flex';
+      const rect = this.contenedor.getBoundingClientRect();
+      const scaleX = this.W / rect.width;
+      const scaleY = this.H / rect.height;
+      const px = (x + w/2) * scaleX + this.getTransform().panX * scaleX + rect.left;
+      const py = (y - 60) * scaleY + this.getTransform().panY * scaleY + rect.top;
+      const panelWidth = Math.min(280, window.innerWidth - 20);
+      const panelHeight = this.panel.offsetHeight || 50;
+      this.panel.style.left = Math.max(10, Math.min(px - panelWidth/2, window.innerWidth - panelWidth - 10)) + 'px';
+      this.panel.style.top = Math.max(10, Math.min(py, window.innerHeight - panelHeight - 10)) + 'px';
+    }
+    this.actualizarBotonesPanel();
+  }
+
+  _getCoords(e) {
+    const rect = this.contenedor.getBoundingClientRect();
+    const scaleX = this.W / rect.width;
+    const scaleY = this.H / rect.height;
+    let clientX, clientY;
+    if (e.touches) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+      e.preventDefault();
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    let x = (clientX - rect.left) * scaleX;
+    let y = (clientY - rect.top) * scaleY;
+    const transform = this.getTransform();
+    x = (x - transform.panX) / transform.zoom;
+    y = (y - transform.panY) / transform.zoom;
+    return { x, y };
+  }
+
+  _onPointerDown(e) {
+    if (!this.activo) return;
+    const { x, y } = this._getCoords(e);
+    if (this.seleccion) {
+      const dentroDeSeleccion = (
+        x >= this.seleccion.x && x <= this.seleccion.x + this.seleccion.w &&
+        y >= this.seleccion.y && y <= this.seleccion.y + this.seleccion.h
+      );
+      if (this.tipoOperacion) {
+        if (dentroDeSeleccion) {
+          this.selectionDrag = 'move';
+          this.startX = x;
+          this.startY = y;
+          return;
+        }
+        this.limpiarSeleccion();
+      } else if (dentroDeSeleccion) {
+        return;
+      } else {
+        this.limpiarSeleccion();
+      }
+    }
+    this.isSelecting = true;
+    this.startX = x;
+    this.startY = y;
+    this.seleccion = { x, y, w: 0, h: 0 };
+  }
+
+  _onPointerMove(e) {
+    if (!this.activo) return;
+    const { x, y } = this._getCoords(e);
+    if (this.isSelecting) {
+      const dx = x - this.startX;
+      const dy = y - this.startY;
+      this.seleccion.w = dx;
+      this.seleccion.h = dy;
+      this.dibujarSeleccion();
+      return;
+    }
+    if (this.selectionDrag === 'move') {
+      const dx = x - this.startX;
+      const dy = y - this.startY;
+      this._moverSeleccionConContenido(dx, dy);
+      this.startX = x;
+      this.startY = y;
+      return;
+    }
+  }
+
+  _onPointerUp(e) {
+    if (!this.activo) return;
+    if (this.isSelecting) {
+      this.isSelecting = false;
+      let { x, y, w, h } = this.seleccion;
+      if (w < 0) { x += w; w = -w; }
+      if (h < 0) { y += h; h = -h; }
+      if (w < 5 || h < 5) {
+        this.limpiarSeleccion();
+      } else {
+        this.seleccion = { x, y, w, h };
+        this.dibujarSeleccion();
+      }
+      return;
+    }
+    if (this.selectionDrag) {
+      this.selectionDrag = null;
+    }
+  }
+
+  _moverSeleccionConContenido(dx, dy) {
+    if (!this.dragTempCanvas || !this.dragCurrentRect) return;
+    const { w, h } = this.dragCurrentRect;
+    const newX = this.dragCurrentRect.x + dx;
+    const newY = this.dragCurrentRect.y + dy;
+    this.dragCurrentRect = { x: newX, y: newY, w, h };
+    this.seleccion = { ...this.dragCurrentRect };
+    this.dibujarSeleccion();
+  }
+
+  _addEvent(el, type, handler) {
+    el.addEventListener(type, handler);
+    if (type === 'pointerdown') {
+      el.addEventListener('touchstart', handler, { passive: false });
+    }
+    if (type === 'pointermove') {
+      window.addEventListener('touchmove', handler, { passive: false });
+      el.addEventListener('touchmove', handler, { passive: false });
+    }
+    if (type === 'pointerup') {
+      window.addEventListener('touchend', handler, { passive: false });
+      el.addEventListener('touchend', handler, { passive: false });
+    }
+  }
+
+  _removeEvent(el, type, handler) {
+    el.removeEventListener(type, handler);
+    if (type === 'pointerdown') {
+      el.removeEventListener('touchstart', handler);
+    }
+    if (type === 'pointermove') {
+      window.removeEventListener('touchmove', handler);
+      el.removeEventListener('touchmove', handler);
+    }
+    if (type === 'pointerup') {
+      window.removeEventListener('touchend', handler);
+      el.removeEventListener('touchend', handler);
+    }
+  }
+}
+
+// ======================================================================
+// BLOQUE 6 – UI (INTEGRACIÓN FINAL)
+// ======================================================================
+(function UI() {
+  const contenedor = Pizarra.getContenedor();
+  const toggleGrupo1 = document.getElementById('toggleGrupo1');
+  const toggleGrupo2 = document.getElementById('toggleGrupo2');
+  const grupo1 = document.getElementById('grupo1');
+  const grupo2 = document.getElementById('grupo2');
+
+  const btnLapiz = document.getElementById('btnLapiz');
+  const btnResaltador = document.getElementById('btnResaltador');
+  const btnLinea = document.getElementById('btnLinea');
+  const btnRectangulo = document.getElementById('btnRectangulo');
+  const btnFondo = document.getElementById('btnFondo');
+  const btnGrid = document.getElementById('btnGrid');
+  const btnMover = document.getElementById('btnMover');
+  const btnZoomIn = document.getElementById('btnZoomIn');
+  const btnZoomOut = document.getElementById('btnZoomOut');
+  const btnRestablecerVista = document.getElementById('btnRestablecerVista');
+  const btnLupa = document.getElementById('btnLupa');
+  const lupaOverlay = document.getElementById('lupaOverlay');
+  const lupaCanvas = document.getElementById('lupaCanvas');
+  const ctxLupa = lupaCanvas.getContext('2d');
+  const btnNeutro = document.getElementById('btnNeutro');
+  const btnDeshacer = document.getElementById('btnDeshacer');
+  const btnRehacer = document.getElementById('btnRehacer');
+  const btnCP = document.getElementById('btnCP');
+  const btnImprimir = document.getElementById('btnImprimir');
+  const btnToggleBarraSuperior = document.getElementById('btnToggleBarraSuperior');
+  const iconosBarraSuperior = document.getElementById('iconosBarraSuperior');
+  const separadorToggle = document.getElementById('separadorToggle');
+  const btnPantallaCompleta = document.getElementById('btnPantallaCompleta');
+  const btnActualizarMarcador = document.getElementById('btnActualizarMarcador');
+  const btnMoverIzquierda = document.getElementById('btnMoverIzquierda');
+  const btnMoverDerecha = document.getElementById('btnMoverDerecha');
+  const btnMoverArriba = document.getElementById('btnMoverArriba');
+  const btnMoverAbajo = document.getElementById('btnMoverAbajo');
+  const canvasMarcador = document.getElementById('canvasMarcador');
+  const ctxMarcador = canvasMarcador.getContext('2d');
+  const btnGuardarCuaderno = document.getElementById('btnGuardarCuaderno');
+  const btnGuardarComoCuaderno = document.getElementById('btnGuardarComoCuaderno');
+  const btnAbrirCuaderno = document.getElementById('btnAbrirCuaderno');
+  const inputAbrirCuaderno = document.getElementById('inputAbrirCuaderno');
+  const btnImportarPDF = document.getElementById('btnImportarPDF');
+  const inputImportarPDF = document.getElementById('inputImportarPDF');
+  const interruptorFondoImagen = document.getElementById('interruptorFondoImagen');
+  const checkFondoImagen = document.getElementById('checkFondoImagen');
+  const btnPegarImagen = document.getElementById('btnPegarImagen');
+  const barraPestanas = document.getElementById('barraPestanas');
+  const btnLapizTemporal = document.getElementById('btnLapizTemporal');
+  const btnBorrarTemporal = document.getElementById('btnBorrarTemporal');
+  const panelLapizTemporal = document.getElementById('panelLapizTemporal');
+  const coloresLapizTemporal = document.querySelectorAll('#coloresLapizTemporal .color-swatch');
+  const barraLateral = document.getElementById('barraLateral');
+
+  const panelLapiz = document.getElementById('panelLapiz');
+  const panelResaltador = document.getElementById('panelResaltador');
+  const btnGoma = document.getElementById('btnGoma');
+  const panelGoma = document.getElementById('panelGoma');
+  const panelFondo = document.getElementById('panelFondo');
+
+  const btnCopiarCP = document.getElementById('btnCopiarCP');
+  const btnCortarCP = document.getElementById('btnCortarCP');
+  const btnPegarCP = document.getElementById('btnPegarCP');
+  const btnEliminarCP = document.getElementById('btnEliminarCP');
+  const botonesEscalar = document.querySelectorAll('.btn-escalar');
+
+  const colorSwatchesLapiz = document.querySelectorAll('#coloresLapiz .color-swatch');
+  const grosorBtnsLapiz = document.querySelectorAll('#grosorLapiz .grosor-btn');
+  const colorSwatchesResaltador = document.querySelectorAll('#coloresResaltador .color-swatch');
+  const grosorBtnsResaltador = document.querySelectorAll('#grosorResaltador .grosor-btn');
+  const grosorBtnsGoma = document.querySelectorAll('#grosorGomaGrupo .grosor-btn');
+  const swatchesFondo = document.querySelectorAll('#coloresFondo .color-swatch');
+
+  function pintarFondoRealEnRect(ctx, x, y, w, h) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.fillStyle = Pizarra.getColorFondo() || '#ffffff';
+    ctx.fillRect(x, y, w, h);
+    if (Pizarra.tieneFondoImagenActivo()) {
+      ctx.drawImage(Pizarra.getCanvasImagenFondo(), 0, 0);
+    }
+    ctx.restore();
+  }
+
+  const selectorCP = new SelectionManagerCP({
+    canvasPrincipal: Pizarra.getCanvasPrincipal(),
+    canvasTemporal: Pizarra.getCanvasTemporal(),
+    contenedor: Pizarra.getContenedor(),
+    obtenerColorFondo: Pizarra.getColorFondo,
+    pintarFondoEnRect: pintarFondoRealEnRect,
+    guardarEstado: Pizarra.guardarEstado,
+    getTransform: Pizarra.getTransform,
+  });
+
+  let grupo1Contraido = false, grupo2Contraido = false;
+  toggleGrupo1.addEventListener('click', function(e) {
+    e.stopPropagation();
+    grupo1Contraido = !grupo1Contraido;
+    grupo1.classList.toggle('contraido', grupo1Contraido);
+    this.querySelector('i:first-child').className = grupo1Contraido ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
+  });
+  toggleGrupo1.addEventListener('touchstart', function(e) { e.preventDefault(); this.click(); }, { passive: false });
+  toggleGrupo2.addEventListener('click', function(e) {
+    e.stopPropagation();
+    grupo2Contraido = !grupo2Contraido;
+    grupo2.classList.toggle('contraido', grupo2Contraido);
+    this.querySelector('i:first-child').className = grupo2Contraido ? 'fas fa-chevron-right' : 'fas fa-chevron-down';
+  });
+  toggleGrupo2.addEventListener('touchstart', function(e) { e.preventDefault(); this.click(); }, { passive: false });
+
+  function cerrarPaneles() {
+    document.querySelectorAll('.floating-panel').forEach(p => {
+      if (p.id === 'panelSeleccionCP' && selectorCP.activo && selectorCP.seleccion) return;
+      p.classList.remove('visible');
+      p.style.display = 'none';
+    });
+  }
+
+  function posicionarPanel(btn, panel) {
+    const rect = btn.getBoundingClientRect();
+    let left = rect.right + 8;
+    let top = rect.top + (rect.height / 2) - (panel.offsetHeight / 2);
+    if (left + panel.offsetWidth > window.innerWidth) left = rect.left - panel.offsetWidth - 8;
+    if (top < 10) top = 10;
+    if (top + panel.offsetHeight > window.innerHeight - 10) top = window.innerHeight - panel.offsetHeight - 10;
+    panel.style.left = left + 'px';
+    panel.style.top = top + 'px';
+  }
+
+  function togglePanel(btn, panel) {
+    const isVisible = panel.classList.contains('visible');
+    cerrarPaneles();
+    if (!isVisible) {
+      panel.classList.add('visible');
+      panel.style.display = 'flex';
+      posicionarPanel(btn, panel);
+    }
+  }
+
+  function setTool(tool, btn) {
+    if (tool === 'cp') {
+      const isActive = btn.classList.contains('activo');
+      if (isActive) {
+        selectorCP.desactivar();
+        btn.classList.remove('activo');
+        setTool('lapiz', btnLapiz);
+      } else {
+        document.querySelectorAll('.barra-lateral .btn-icon[data-herramienta]').forEach(b => b.classList.remove('activo'));
+        btnLapiz.classList.remove('activo');
+        btn.classList.add('activo');
+        Pizarra.setHerramienta('cp', 'principal');
+        selectorCP.activar();
+        cerrarPaneles();
+      }
+      return;
+    }
+
+    if (selectorCP.activo) {
+      selectorCP.desactivar();
+      btnCP.classList.remove('activo');
+    }
+
+    if (tool === 'lapiz' && btnLapiz.classList.contains('activo')) {
+      togglePanel(btnLapiz, panelLapiz);
+      return;
+    }
+    if (tool === 'resaltador' && btnResaltador.classList.contains('activo')) {
+      togglePanel(btnResaltador, panelResaltador);
+      return;
+    }
+    if (tool === 'goma' && btnGoma.classList.contains('activo')) {
+      togglePanel(btnGoma, panelGoma);
+      return;
+    }
+
+    Pizarra.setHerramienta(tool, 'principal');
+    document.querySelectorAll('.barra-lateral .btn-icon[data-herramienta]').forEach(b => b.classList.remove('activo'));
+    btn.classList.add('activo');
+    cerrarPaneles();
+
+    if (tool === 'lapiz') {
+      panelLapiz.classList.add('visible');
+      panelLapiz.style.display = 'flex';
+      posicionarPanel(btnLapiz, panelLapiz);
+    } else if (tool === 'resaltador') {
+      panelResaltador.classList.add('visible');
+      panelResaltador.style.display = 'flex';
+      posicionarPanel(btnResaltador, panelResaltador);
+    } else if (tool === 'goma') {
+      panelGoma.classList.add('visible');
+      panelGoma.style.display = 'flex';
+      posicionarPanel(btnGoma, panelGoma);
+    } else if (tool === 'fondo') {
+      panelFondo.classList.add('visible');
+      panelFondo.style.display = 'flex';
+      posicionarPanel(btnFondo, panelFondo);
+    }
+    Pizarra.actualizarBotonesHistorial();
+  }
+
+  function ProcesoActivarLapizTemporal() {
+    const isActive = btnLapizTemporal.classList.contains('activo');
+    if (isActive) {
+      togglePanel(btnLapizTemporal, panelLapizTemporal);
+      return;
+    }
+    if (selectorCP.activo) { selectorCP.desactivar(); btnCP.classList.remove('activo'); }
+    document.querySelectorAll('.barra-lateral .btn-icon[data-herramienta]').forEach(b => b.classList.remove('activo'));
+    cerrarPaneles();
+
+    Pizarra.setHerramienta('lapizTemporal', 'temporal');
+    btnLapizTemporal.classList.add('activo');
+    panelLapizTemporal.classList.add('visible');
+    panelLapizTemporal.style.display = 'flex';
+    posicionarPanel(btnLapizTemporal, panelLapizTemporal);
+  }
+
+  function ProcesoLimpiarLapizTemporal() {
+    Pizarra.limpiarTemporal();
+  }
+
+  function desactivarVisualLapizTemporal() {
+    if (btnLapizTemporal.classList.contains('activo')) {
+      btnLapizTemporal.classList.remove('activo');
+      panelLapizTemporal.classList.remove('visible');
+      panelLapizTemporal.style.display = 'none';
+    }
+  }
+
+  function bindButton(btn, handler) {
+    btn.addEventListener('click', handler);
+    btn.addEventListener('touchstart', function(e) { e.preventDefault(); this.click(); }, { passive: false });
+  }
+
+  bindButton(btnLapiz, () => setTool('lapiz', btnLapiz));
+  bindButton(btnResaltador, () => setTool('resaltador', btnResaltador));
+  bindButton(btnGoma, () => setTool('goma', btnGoma));
+  bindButton(btnLinea, () => setTool('linea', btnLinea));
+  bindButton(btnRectangulo, () => setTool('rectangulo', btnRectangulo));
+  bindButton(btnCP, () => setTool('cp', btnCP));
+  bindButton(btnFondo, () => setTool('fondo', btnFondo));
+  bindButton(btnGrid, () => { const est = Pizarra.toggleGrid(); btnGrid.classList.toggle('activo', est); });
+  bindButton(btnMover, () => { if (btnMover.classList.contains('activo')) setTool('lapiz', btnLapiz); else setTool('mover', btnMover); });
+  bindButton(btnZoomIn, () => { Pizarra.zoomIn(); actualizarIndicadorZoom(); });
+  bindButton(btnZoomOut, () => { Pizarra.zoomOut(); actualizarIndicadorZoom(); });
+
+  let vistaGuardadaAntesDeReset = null;
+  function ProcesoRestablecerVista() {
+    if (vistaGuardadaAntesDeReset === null) {
+      vistaGuardadaAntesDeReset = Pizarra.getTransform();
+      Pizarra.setTransformCompleta(1, 0, 0);
+      btnRestablecerVista.classList.add('activo');
+      btnRestablecerVista.title = 'Volver a la vista anterior';
+    } else {
+      const v = vistaGuardadaAntesDeReset;
+      Pizarra.setTransformCompleta(v.zoom, v.panX, v.panY);
+      vistaGuardadaAntesDeReset = null;
+      btnRestablecerVista.classList.remove('activo');
+      btnRestablecerVista.title = 'Restablecer vista al tamaño inicial';
+    }
+    actualizarIndicadorZoom();
+  }
+  bindButton(btnRestablecerVista, () => ProcesoRestablecerVista());
+  bindButton(btnDeshacer, () => { Pizarra.deshacer(); Pizarra.actualizarBotonesHistorial(); });
+  bindButton(btnRehacer, () => { Pizarra.rehacer(); Pizarra.actualizarBotonesHistorial(); });
+  bindButton(btnImprimir, () => ProcesoImprimirPizarra());
+  bindButton(btnLapizTemporal, () => ProcesoActivarLapizTemporal());
+  bindButton(btnBorrarTemporal, () => ProcesoLimpiarLapizTemporal());
+
+  barraLateral.addEventListener('click', e => {
+    if (e.target.closest('.btn-icon')) {
+      Pizarra.limpiarTemporal();
+      desactivarVisualLapizTemporal();
+    }
+  });
+
+  coloresLapizTemporal.forEach(sw => {
+    sw.addEventListener('click', e => {
+      e.stopPropagation();
+      Pizarra.setColorTemporal(sw.dataset.color);
+      coloresLapizTemporal.forEach(s => s.classList.remove('seleccionado'));
+      sw.classList.add('seleccionado');
+      cerrarPaneles();
+    });
+    sw.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); sw.click(); }, { passive: false });
+  });
+
+  function bindActionCP(btn, actionFn) {
+    btn.addEventListener('pointerdown', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (btn.disabled) return;
+      actionFn();
+    });
+    btn.addEventListener('touchstart', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (btn.disabled) return;
+      actionFn();
+    }, { passive: false });
+  }
+
+  bindActionCP(btnCopiarCP, () => selectorCP.copiar());
+  bindActionCP(btnCortarCP, () => selectorCP.cortar());
+  bindActionCP(btnPegarCP, () => {
+    selectorCP.pegar(() => { setTool('lapiz', btnLapiz); });
+  });
+  bindActionCP(btnEliminarCP, () => {
+    selectorCP.eliminar(() => { setTool('lapiz', btnLapiz); });
+  });
+  botonesEscalar.forEach(btn => {
+    bindActionCP(btn, () => selectorCP.escalar(parseFloat(btn.dataset.factor)));
+  });
+
+  colorSwatchesLapiz.forEach(sw => {
+    sw.addEventListener('click', e => { e.stopPropagation(); Pizarra.setColor(sw.dataset.color); colorSwatchesLapiz.forEach(s => s.classList.remove('seleccionado')); sw.classList.add('seleccionado'); cerrarPaneles(); });
+    sw.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); sw.click(); }, { passive: false });
+  });
+  grosorBtnsLapiz.forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); Pizarra.setGrosor(btn.dataset.size, 'principal'); grosorBtnsLapiz.forEach(b => b.classList.remove('seleccionado')); btn.classList.add('seleccionado'); cerrarPaneles(); });
+    btn.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); btn.click(); }, { passive: false });
+  });
+  colorSwatchesResaltador.forEach(sw => {
+    sw.addEventListener('click', e => { e.stopPropagation(); Pizarra.setResaltadorColor(sw.dataset.color); colorSwatchesResaltador.forEach(s => s.classList.remove('seleccionado')); sw.classList.add('seleccionado'); cerrarPaneles(); });
+    sw.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); sw.click(); }, { passive: false });
+  });
+  grosorBtnsResaltador.forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); Pizarra.setResaltadorGrosor(btn.dataset.size); grosorBtnsResaltador.forEach(b => b.classList.remove('seleccionado')); btn.classList.add('seleccionado'); cerrarPaneles(); });
+    btn.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); btn.click(); }, { passive: false });
+  });
+  grosorBtnsGoma.forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); Pizarra.setGrosorGoma(btn.dataset.size); grosorBtnsGoma.forEach(b => b.classList.remove('seleccionado')); btn.classList.add('seleccionado'); cerrarPaneles(); });
+    btn.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); btn.click(); }, { passive: false });
+  });
+  swatchesFondo.forEach(sw => {
+    sw.addEventListener('click', e => { e.stopPropagation(); Pizarra.setFondo(sw.dataset.color); swatchesFondo.forEach(s => s.classList.remove('seleccionado')); sw.classList.add('seleccionado'); cerrarPaneles(); });
+    sw.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); sw.click(); }, { passive: false });
+  });
+
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.floating-panel') && !e.target.closest('.btn-icon')) {
+      cerrarPaneles();
+    }
+  });
+
+  // Cada página guarda su dibujo como un lienzo en memoria (_lienzo). El PNG (dibujo)
+  // solo se genera cuando hace falta: al guardar el cuaderno o al descargarlo.
+  // Así cambiar de página ya no codifica ni decodifica una imagen.
+  const MAX_LIENZOS_EN_MEMORIA = 6;
+  let liberacionProgramada = false;
+
+  function ProcesoGuardarPaginaActual() {
+    const p = paginas[paginaActivaIndex];
+    if (!p) return;
+    const origen = Pizarra.getCanvasPrincipal();
+    if (!p._lienzo) {
+      p._lienzo = document.createElement('canvas');
+      p._lienzo.width = origen.width;
+      p._lienzo.height = origen.height;
+    }
+    const cx = p._lienzo.getContext('2d');
+    cx.clearRect(0, 0, origen.width, origen.height);
+    cx.drawImage(origen, 0, 0);
+    p._sucio = true;
+    p._uso = Date.now();
+    p.fondo = Pizarra.getColorFondo();
+    ProcesoProgramarLiberacionLienzos();
+  }
+
+  // Devuelve el dibujo de la página como PNG (lo genera solo si cambió).
+  function ProcesoDibujoDeLaPagina(p) {
+    if (p._lienzo && p._sucio) {
+      p.dibujo = p._lienzo.toDataURL('image/png');
+      p._sucio = false;
+    }
+    return p.dibujo || null;
+  }
+
+  // En cuadernos largos se limita la memoria: las páginas menos usadas pasan a PNG en un momento libre.
+  function ProcesoProgramarLiberacionLienzos() {
+    if (liberacionProgramada) return;
+    liberacionProgramada = true;
+    const tarea = () => {
+      liberacionProgramada = false;
+      const activa = paginas[paginaActivaIndex];
+      paginas
+        .filter(p => p._lienzo && p !== activa)
+        .sort((a, b) => (b._uso || 0) - (a._uso || 0))
+        .slice(MAX_LIENZOS_EN_MEMORIA - 1)
+        .forEach(p => { ProcesoDibujoDeLaPagina(p); p._lienzo = null; });
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(tarea, { timeout: 3000 });
+    else setTimeout(tarea, 500);
+  }
+
+  function ProcesoImprimirPizarra() {
+    ProcesoGuardarPaginaActual();
+    const anchoCanvas = Pizarra.W;
+    const altoCanvas = Pizarra.H;
+    const fecha = new Date().toLocaleDateString('es-EC', { year: 'numeric', month: 'long', day: 'numeric' });
+    const totalPaginas = paginas.length;
+
+    const ventana = window.open('', '_blank');
+    if (!ventana) {
+      alert('El navegador bloqueó la ventana de impresión. Por favor habilita las ventanas emergentes.');
+      return;
+    }
+
+    const hojasHtml = new Array(totalPaginas);
+    let hojasListas = 0;
+
+    function escribirVentanaSiListo() {
+      if (hojasListas < totalPaginas) return;
+
+      ventana.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+          <meta charset="UTF-8">
+          <title>Impresión · Cuaderno Pizarra</title>
+          <style>
+            @page { size: landscape; margin: 12mm; }
+            * { margin:0; padding:0; box-sizing:border-box; }
+            body {
+              font-family: 'Segoe UI', Arial, sans-serif;
+              display:flex;
+              flex-direction:column;
+              align-items:center;
+              padding: 20px;
+            }
+            .hoja {
+              width: 100%;
+              max-width: 1200px;
+              margin-bottom: 20px;
+            }
+            .encabezado {
+              display:flex;
+              justify-content:space-between;
+              align-items:center;
+              border-bottom: 2px solid #1a2634;
+              padding-bottom: 8px;
+              margin-bottom: 14px;
+            }
+            .encabezado h1 {
+              font-size: 16px;
+              color:#1a2634;
+              font-weight:600;
+            }
+            .encabezado span {
+              font-size: 12px;
+              color:#6a7a8a;
+            }
+            .imagen-pizarra {
+              width: 100%;
+              border: 1px solid #d0d7e2;
+              border-radius: 8px;
+              display:block;
+            }
+            .pie {
+              margin-top: 14px;
+              text-align:center;
+              font-size: 11px;
+              color:#8a97a6;
+              letter-spacing: 0.02em;
+            }
+            @media print {
+              body { padding: 0; }
+              .encabezado, .pie { color:#000 !important; }
+              .hoja { margin-bottom: 0; }
+            }
+          </style>
+        </head>
+        <body>
+          ${hojasHtml.join('\n')}
+          <script>
+            window.onload = function() {
+              window.focus();
+              window.print();
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      ventana.document.close();
+    }
+
+    paginas.forEach((pagina, index) => {
+      const canvasExport = document.createElement('canvas');
+      canvasExport.width = anchoCanvas;
+      canvasExport.height = altoCanvas;
+      const ctxExport = canvasExport.getContext('2d');
+      ctxExport.fillStyle = pagina.fondo || '#ffffff';
+      ctxExport.fillRect(0, 0, anchoCanvas, altoCanvas);
+
+      const construirHoja = () => {
+        const imagenDataUrl = canvasExport.toDataURL('image/png');
+        const esUltima = index === totalPaginas - 1;
+        hojasHtml[index] = `
+          <div class="hoja" style="${esUltima ? '' : 'page-break-after: always;'}">
+            <div class="encabezado">
+              <h1>Pizarra Digital — ${pagina.nombre}</h1>
+              <span>${fecha} · Pág. ${index + 1} de ${totalPaginas}</span>
+            </div>
+            <img class="imagen-pizarra" src="${imagenDataUrl}" alt="Contenido de ${pagina.nombre}">
+            <div class="pie">https://sites.google.com/view/pizarron-job/inicio</div>
+          </div>
+        `;
+        hojasListas++;
+        escribirVentanaSiListo();
+      };
+
+      const dibujarContenidoYTerminar = () => {
+        if (pagina._lienzo) {
+          ctxExport.drawImage(pagina._lienzo, 0, 0);
+          construirHoja();
+        } else if (pagina.dibujo) {
+          const img = new Image();
+          img.onload = () => { ctxExport.drawImage(img, 0, 0); construirHoja(); };
+          img.src = pagina.dibujo;
+        } else {
+          construirHoja();
+        }
+      };
+
+      if (pagina.fondoImagen && mostrarFondoImagenGlobal) {
+        const imgFondo = new Image();
+        imgFondo.onload = () => { ctxExport.drawImage(imgFondo, 0, 0); dibujarContenidoYTerminar(); };
+        imgFondo.src = pagina.fondoImagen;
+      } else {
+        dibujarContenidoYTerminar();
+      }
+    });
+  }
+
+  let paginas = [];
+  let paginaActivaIndex = 0;
+  let contadorPaginas = 0;
+  let mostrarFondoImagenGlobal = true;
+
+  function crearPaginaVacia(nombre) {
+    contadorPaginas++;
+    return {
+      nombre: nombre || ('Pág. ' + contadorPaginas),
+      fondo: '#d9e8f5',
+      dibujo: null,
+      fondoImagen: null,
+      _lienzo: null,
+      _sucio: false,
+      _uso: 0
+    };
+  }
+
+  function actualizarSwatchFondoSeleccionado(color) {
+    const c = (color || '#ffffff').toLowerCase();
+    swatchesFondo.forEach(s => s.classList.toggle('seleccionado', s.dataset.color.toLowerCase() === c));
+  }
+
+  function actualizarBotonInterruptorFondoImagen() {
+    const pagina = paginas[paginaActivaIndex];
+    const tieneImagen = !!(pagina && pagina.fondoImagen);
+    interruptorFondoImagen.classList.toggle('deshabilitado', !tieneImagen);
+    interruptorFondoImagen.title = tieneImagen
+      ? 'Mostrar u ocultar el fondo importado en esta página'
+      : 'Esta página no tiene un fondo importado';
+    checkFondoImagen.checked = mostrarFondoImagenGlobal;
+  }
+
+  function ProcesoCargarPagina(index) {
+    const pagina = paginas[index];
+    if (!pagina) return;
+    paginaActivaIndex = index;
+
+    Pizarra.setFondo(pagina.fondo || '#ffffff');
+    actualizarSwatchFondoSeleccionado(pagina.fondo || '#ffffff');
+    Pizarra.setFondoImagen(pagina.fondoImagen || null);
+    Pizarra.mostrarFondoImagen(mostrarFondoImagenGlobal);
+    actualizarBotonInterruptorFondoImagen();
+
+    Pizarra.limpiarTemporal();
+    desactivarVisualLapizTemporal();
+
+    const canvasP = Pizarra.getCanvasPrincipal();
+    const ctxDeCarga = canvasP.getContext('2d');
+    ctxDeCarga.clearRect(0, 0, canvasP.width, canvasP.height);
+
+    if (pagina._lienzo) {
+      ctxDeCarga.drawImage(pagina._lienzo, 0, 0);
+      Pizarra.inicializarHistorial();
+    } else if (pagina.dibujo) {
+      const img = new Image();
+      img.onload = () => {
+        ctxDeCarga.drawImage(img, 0, 0);
+        Pizarra.inicializarHistorial();
+      };
+      img.src = pagina.dibujo;
+    } else {
+      Pizarra.inicializarHistorial();
+    }
+
+    RenderizarPestanas();
+  }
+
+  function ProcesoCambiarPagina(index) {
+    if (index === paginaActivaIndex) return;
+    ProcesoGuardarPaginaActual();
+    ProcesoCargarPagina(index);
+  }
+
+  function ProcesoNuevaPagina() {
+    ProcesoGuardarPaginaActual();
+    paginas.push(crearPaginaVacia());
+    ProcesoCargarPagina(paginas.length - 1);
+  }
+
+  function ProcesoEliminarPagina(index, evento) {
+    if (evento) evento.stopPropagation();
+    if (paginas.length <= 1) {
+      alert('El cuaderno debe tener al menos una página.');
+      return;
+    }
+    const nombre = paginas[index].nombre;
+    if (!confirm(`¿Eliminar "${nombre}"? Esta acción no se puede deshacer.`)) return;
+
+    paginas.splice(index, 1);
+
+    if (paginaActivaIndex === index) {
+      ProcesoCargarPagina(Math.max(0, index - 1));
+    } else {
+      if (paginaActivaIndex > index) paginaActivaIndex--;
+      RenderizarPestanas();
+    }
+  }
+
+  function RenderizarPestanas() {
+    barraPestanas.innerHTML = '';
+    paginas.forEach((pagina, i) => {
+      const tab = document.createElement('div');
+      tab.className = 'pestana' + (i === paginaActivaIndex ? ' activa' : '');
+      tab.innerHTML = `<span>${pagina.nombre}</span><span class="cerrar-pestana" title="Eliminar página">&times;</span>`;
+      tab.addEventListener('click', () => ProcesoCambiarPagina(i));
+      tab.querySelector('.cerrar-pestana').addEventListener('click', (e) => ProcesoEliminarPagina(i, e));
+      barraPestanas.appendChild(tab);
+    });
+
+    const btnNueva = document.createElement('div');
+    btnNueva.className = 'btn-nueva-pestana';
+    btnNueva.title = 'Nueva página';
+    btnNueva.innerHTML = '<i class="fas fa-plus"></i>';
+    btnNueva.addEventListener('click', () => ProcesoNuevaPagina());
+    barraPestanas.appendChild(btnNueva);
+  }
+
+  // --- LÓGICA DE GUARDADO Y APERTURA MEJORADA ---
+  let handleArchivoActual = null;
+  let nombreArchivoActual = null;
+
+  function ConstruirDatosCuaderno() {
+    ProcesoGuardarPaginaActual();
+    return {
+      tipo: 'cuaderno-pizarra-jb',
+      version: 1,
+      autor: 'Mat. Edgar Johni Bustamante Romero, Ph.D.',
+      fecha: new Date().toISOString(),
+      paginaActivaIndex,
+      paginas: paginas.map(p => ({ nombre: p.nombre, fondo: p.fondo, dibujo: ProcesoDibujoDeLaPagina(p), fondoImagen: p.fondoImagen || null }))
+    };
+  }
+
+  function NombreSugeridoCuaderno() {
+    const marca = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    return `cuaderno-pizarra-${marca}.job`;
+  }
+
+  function DescargarComoArchivo(contenidoStr, nombreArchivo) {
+    const blob = new Blob([contenidoStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombreArchivo;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  async function EscribirEnHandle(handle, contenidoStr) {
+    const permiso = await handle.requestPermission({ mode: 'readwrite' });
+    if (permiso !== 'granted') throw new Error('Permiso de escritura denegado.');
+    const writable = await handle.createWritable();
+    await writable.write(contenidoStr);
+    await writable.close();
+  }
+
+  async function ProcesoGuardarCuaderno() {
+    const contenidoStr = JSON.stringify(ConstruirDatosCuaderno());
+    if (handleArchivoActual) {
+      try {
+        await EscribirEnHandle(handleArchivoActual, contenidoStr);
+        return; // Guardado silencioso exitoso
+      } catch (err) {
+        console.error('❌ No se pudo sobrescribir el archivo actual:', err);
+        alert('No se pudo guardar sobre el archivo actual. Se abrirá "Guardar como" para elegir dónde guardarlo.');
+      }
+    }
+    // Si no hay handle (ej. en APK o primer guardado), procede a "Guardar como"
+    await ProcesoGuardarComoCuaderno();
+  }
+
+  async function ProcesoGuardarComoCuaderno() {
+    const contenidoStr = JSON.stringify(ConstruirDatosCuaderno());
+    const nombreSugerido = nombreArchivoActual || NombreSugeridoCuaderno();
+
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: nombreSugerido,
+          types: [{ description: 'Cuaderno Pizarrón JoB', accept: { 'application/json': ['.job'] } }]
+        });
+        await EscribirEnHandle(handle, contenidoStr);
+        handleArchivoActual = handle;
+        nombreArchivoActual = handle.name;
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.error('❌ Error al guardar con selector de archivos:', err);
+      }
+    }
+    // Fallback para APK o navegadores sin File System Access API
+    DescargarComoArchivo(contenidoStr, nombreSugerido);
+  }
+
+  function CargarDatosCuadernoEnPizarra(datos) {
+    if (!datos || !Array.isArray(datos.paginas) || datos.paginas.length === 0) {
+      alert('El archivo no parece un cuaderno válido de esta pizarra.');
+      return false;
+    }
+    paginas = datos.paginas.map((p, i) => ({
+      nombre: p.nombre || ('Pág. ' + (i + 1)),
+      fondo: p.fondo || '#ffffff',
+      dibujo: p.dibujo || null,
+      fondoImagen: p.fondoImagen || null,
+      _lienzo: null,
+      _sucio: false,
+      _uso: 0
+    }));
+    contadorPaginas = paginas.length;
+    const indiceInicial = Number.isInteger(datos.paginaActivaIndex)
+      ? Math.min(Math.max(datos.paginaActivaIndex, 0), paginas.length - 1)
+      : 0;
+    ProcesoCargarPagina(indiceInicial);
+    return true;
+  }
+
+  function ProcesoAbrirCuaderno(file) {
+    if (!file) return;
+    const lector = new FileReader();
+    lector.onload = (e) => {
+      try {
+        let texto = e.target.result;
+        // Prevención si el usuario intenta abrir un HTML por error
+        if (texto.trim().startsWith('<')) {
+          throw new Error('El archivo parece ser HTML, no un cuaderno (.job).');
+        }
+        const datos = JSON.parse(texto);
+        if (CargarDatosCuadernoEnPizarra(datos)) {
+          nombreArchivoActual = file.name; // Guardamos el nombre para futuros "Guardar" rápidos
+        }
+      } catch (err) {
+        console.error('❌ Error al leer el archivo:', err);
+        alert('No se pudo abrir el cuaderno. El archivo está dañado o no tiene el formato correcto.\n\nDetalle: ' + err.message);
+      }
+    };
+    lector.onerror = () => {
+      alert('Error de lectura de archivos. Puede que el archivo esté en uso o no tengas permisos.');
+    };
+    lector.readAsText(file);
+  }
+
+  async function ProcesoAbrirCuadernoConSelector() {
+    if (typeof window.showOpenFilePicker === 'function') {
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'Cuaderno Pizarrón JoB', accept: { 'application/json': ['.job', '.json'] } }],
+          multiple: false
+        });
+        const file = await handle.getFile();
+        const texto = await file.text();
+        const datos = JSON.parse(texto);
+        if (CargarDatosCuadernoEnPizarra(datos)) {
+          handleArchivoActual = handle;
+          nombreArchivoActual = handle.name;
+        }
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.error('❌ Error al abrir con selector de archivos:', err);
+        alert('No se pudo abrir el cuaderno: ' + err.message);
+        return;
+      }
+    }
+    inputAbrirCuaderno.click();
+  }
+
+  bindButton(btnGuardarCuaderno, () => ProcesoGuardarCuaderno());
+  bindButton(btnGuardarComoCuaderno, () => ProcesoGuardarComoCuaderno());
+  bindButton(btnAbrirCuaderno, () => ProcesoAbrirCuadernoConSelector());
+  
+  inputAbrirCuaderno.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      handleArchivoActual = null; // En inputs clásicos no hay handle
+      ProcesoAbrirCuaderno(file);
+    }
+    inputAbrirCuaderno.value = '';
+  });
+
+  (function ProcesoAutoAbrirDesdePortafolio() {
+    const parametros = new URLSearchParams(window.location.search);
+    const jobUrl = parametros.get('jobUrl');
+    const jobName = parametros.get('jobName');
+    if (!jobUrl) return;
+
+    const urlProxy = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(jobUrl);
+
+    fetch(urlProxy)
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' - ' + res.statusText);
+        return res.text();
+      })
+      .then((texto) => {
+        const datos = JSON.parse(texto);
+        const cargado = CargarDatosCuadernoEnPizarra(datos);
+        if (cargado) {
+          handleArchivoActual = null;
+          nombreArchivoActual = jobName || 'cuaderno.job';
+        }
+      })
+      .catch((err) => {
+        console.error('❌ Error al abrir archivo enviado desde el Portafolio Pizarrón JoB:', err);
+        alert('No se pudo abrir el archivo "' + (jobName || '') + '" enviado desde el Portafolio. Intenta abrirlo manualmente con el botón "Abrir cuaderno".');
+      })
+      .finally(() => {
+        const urlLimpia = window.location.origin + window.location.pathname;
+        window.history.replaceState({}, document.title, urlLimpia);
+      });
+  })();
+
+  // pdf.js se descarga solo la primera vez que se usa (no retrasa la apertura de la pizarra)
+  // Única dependencia externa (solo al importar PDF, requiere internet la primera vez).
+  // Para usarla sin internet: aloja pdf.min.js y pdf.worker.min.js junto a este archivo y cambia estas dos rutas.
+  const URL_PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  const URL_PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  let promesaPdfJs = null;
+  function cargarPdfJs() {
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = URL_PDFJS_WORKER;
+      return Promise.resolve();
+    }
+    if (promesaPdfJs) return promesaPdfJs;
+    promesaPdfJs = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = URL_PDFJS;
+      s.crossOrigin = 'anonymous';
+      s.onload = () => {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = URL_PDFJS_WORKER;
+        resolve();
+      };
+      s.onerror = () => { promesaPdfJs = null; s.remove(); reject(new Error('pdf.js no disponible')); };
+      document.head.appendChild(s);
+    });
+    return promesaPdfJs;
+  }
+
+  function renderizarPaginaPDF(paginaPdf) {
+    return new Promise((resolve, reject) => {
+      const viewportBase = paginaPdf.getViewport({ scale: 1 });
+      const escala = 1600 / Math.max(viewportBase.width, viewportBase.height);
+      const viewport = paginaPdf.getViewport({ scale: escala });
+      const canvasTemp = document.createElement('canvas');
+      canvasTemp.width = viewport.width;
+      canvasTemp.height = viewport.height;
+      const ctxTemp = canvasTemp.getContext('2d');
+      paginaPdf.render({ canvasContext: ctxTemp, viewport }).promise.then(() => {
+        const W = Pizarra.W, H = Pizarra.H;
+        const escalaEncaje = Math.min(W / canvasTemp.width, H / canvasTemp.height);
+        const anchoFinal = canvasTemp.width * escalaEncaje;
+        const altoFinal = canvasTemp.height * escalaEncaje;
+        const x = (W - anchoFinal) / 2;
+        const y = (H - altoFinal) / 2;
+        const canvasFinal = document.createElement('canvas');
+        canvasFinal.width = W;
+        canvasFinal.height = H;
+        const ctxFinal = canvasFinal.getContext('2d');
+        ctxFinal.drawImage(canvasTemp, x, y, anchoFinal, altoFinal);
+        resolve(canvasFinal.toDataURL('image/png'));
+      }).catch(reject);
+    });
+  }
+
+  async function ProcesoImportarPDF(file) {
+    if (!file) return;
+    try {
+      await cargarPdfJs();
+    } catch (err) {
+      alert('No se pudo cargar el lector de PDF. Verifica tu conexión a internet e inténtalo de nuevo.');
+      return;
+    }
+    const iconoOriginal = btnImportarPDF.innerHTML;
+    btnImportarPDF.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btnImportarPDF.disabled = true;
+    try {
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const imagenesNuevas = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const paginaPdf = await pdf.getPage(i);
+        const imagen = await renderizarPaginaPDF(paginaPdf);
+        imagenesNuevas.push(imagen);
+      }
+      ProcesoGuardarPaginaActual();
+      const indicePrimeraNueva = paginas.length;
+      const nombreBase = file.name.replace(/\.pdf$/i, '');
+      imagenesNuevas.forEach((imagen, i) => {
+        const nueva = crearPaginaVacia(`${nombreBase} · ${i + 1}`);
+        nueva.fondoImagen = imagen;
+        paginas.push(nueva);
+      });
+      mostrarFondoImagenGlobal = true;
+      ProcesoCargarPagina(indicePrimeraNueva);
+    } catch (err) {
+      console.error(err);
+      alert('No se pudo importar el PDF. Verifica que el archivo no esté dañado ni protegido con contraseña.');
+    } finally {
+      btnImportarPDF.innerHTML = iconoOriginal;
+      btnImportarPDF.disabled = false;
+    }
+  }
+
+  bindButton(btnImportarPDF, () => { cargarPdfJs().catch(() => {}); inputImportarPDF.click(); }); // empieza a descargar mientras el usuario elige el archivo
+  inputImportarPDF.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    ProcesoImportarPDF(file);
+    inputImportarPDF.value = '';
+  });
+
+  async function ProcesoPegarImagen() {
+    if (!navigator.clipboard || !navigator.clipboard.read) {
+      alert('Tu navegador no permite leer imágenes del portapapeles. Prueba con Chrome o Edge actualizado, sobre HTTPS.');
+      return;
+    }
+
+    const iconoOriginal = btnPegarImagen.innerHTML;
+    btnPegarImagen.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    btnPegarImagen.disabled = true;
+
+    try {
+      const items = await navigator.clipboard.read();
+      let blobImagen = null;
+      for (const item of items) {
+        const tipoImagen = item.types.find(t => t.startsWith('image/'));
+        if (tipoImagen) {
+          blobImagen = await item.getType(tipoImagen);
+          break;
+        }
+      }
+      if (!blobImagen) {
+        alert('No se encontró ninguna imagen en el portapapeles. Copia una imagen (Ctrl+C) e inténtalo de nuevo.');
+        return;
+      }
+
+      const url = URL.createObjectURL(blobImagen);
+      await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const ctxP = Pizarra.getCanvasPrincipal().getContext('2d');
+          const W = Pizarra.W, H = Pizarra.H;
+          const maxW = W * 0.8, maxH = H * 0.8;
+          const escala = Math.min(maxW / img.width, maxH / img.height);
+          const anchoFinal = img.width * escala;
+          const altoFinal = img.height * escala;
+          const x = (W - anchoFinal) / 2;
+          const y = (H - altoFinal) / 2;
+          ctxP.drawImage(img, x, y, anchoFinal, altoFinal);
+          Pizarra.guardarEstado();
+          URL.revokeObjectURL(url);
+          resolve();
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    } catch (err) {
+      console.error(err);
+      if (err && err.name === 'NotAllowedError') {
+        alert('El navegador bloqueó el acceso al portapapeles. Vuelve a intentarlo y acepta el permiso cuando lo pida.');
+      } else {
+        alert('No se pudo pegar la imagen. Verifica que hayas copiado una imagen recientemente (Ctrl+C).');
+      }
+    } finally {
+      btnPegarImagen.innerHTML = iconoOriginal;
+      btnPegarImagen.disabled = false;
+    }
+  }
+
+  bindButton(btnPegarImagen, () => ProcesoPegarImagen());
+
+  checkFondoImagen.addEventListener('change', () => {
+    mostrarFondoImagenGlobal = checkFondoImagen.checked;
+    Pizarra.mostrarFondoImagen(mostrarFondoImagenGlobal);
+  });
+
+  function ProcesoToggleBarraSuperior() {
+    const contraido = iconosBarraSuperior.classList.toggle('contraida');
+    btnToggleBarraSuperior.classList.toggle('contraido', contraido);
+    separadorToggle.style.display = contraido ? 'none' : 'block';
+    btnToggleBarraSuperior.title = contraido ? 'Expandir menú' : 'Contraer menú';
+  }
+  bindButton(btnToggleBarraSuperior, () => ProcesoToggleBarraSuperior());
+
+  function ProcesoPantallaCompleta() {
+    const elemento = document.documentElement;
+    const enPantallaCompleta = document.fullscreenElement || document.webkitFullscreenElement;
+
+    if (!enPantallaCompleta) {
+      const solicitar = elemento.requestFullscreen || elemento.webkitRequestFullscreen;
+      if (solicitar) {
+        solicitar.call(elemento).catch(err => {
+          alert('No se pudo activar la pantalla completa: ' + err.message);
+        });
+      }
+    } else {
+      const salir = document.exitFullscreen || document.webkitExitFullscreen;
+      if (salir) salir.call(document);
+    }
+  }
+  bindButton(btnPantallaCompleta, () => ProcesoPantallaCompleta());
+
+  function actualizarIconoPantallaCompleta() {
+    const activo = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const icono = btnPantallaCompleta.querySelector('i');
+    icono.className = activo ? 'fas fa-compress' : 'fas fa-expand';
+    btnPantallaCompleta.title = activo ? 'Salir de pantalla completa' : 'Modo pantalla completa';
+  }
+  document.addEventListener('fullscreenchange', actualizarIconoPantallaCompleta);
+  document.addEventListener('webkitfullscreenchange', actualizarIconoPantallaCompleta);
+
+  bindButton(btnNeutro, () => setTool('neutro', btnNeutro));
+
+  const pizarraWrapper = document.querySelector('.pizarra-wrapper');
+  let anchoNaturalWrapper = null;
+  let altoNaturalWrapper = null;
+
+  function ProcesoAjustarPantalla() {
+    if (anchoNaturalWrapper === null) {
+      const transformPrevia = pizarraWrapper.style.transform;
+      pizarraWrapper.style.transform = 'none';
+      const rect = pizarraWrapper.getBoundingClientRect();
+      anchoNaturalWrapper = rect.width;
+      altoNaturalWrapper = rect.height;
+      pizarraWrapper.style.transform = transformPrevia;
+    }
+
+    const margen = 16;
+    const escalaAncho = (window.innerWidth - margen) / anchoNaturalWrapper;
+    const escalaAlto = (window.innerHeight - margen) / altoNaturalWrapper;
+    const escala = Math.min(1, escalaAncho, escalaAlto);
+
+    pizarraWrapper.style.transform = `scale(${escala})`;
+  }
+
+  window.addEventListener('resize', ProcesoAjustarPantalla);
+  window.addEventListener('orientationchange', ProcesoAjustarPantalla);
+  window.addEventListener('load', ProcesoAjustarPantalla);
+  ProcesoAjustarPantalla();
+
+  (function actualizarTituloConFecha() {
+    const hoy = new Date();
+    const dd = String(hoy.getDate()).padStart(2, '0');
+    const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+    const yyyy = hoy.getFullYear();
+    document.title = `Pizarra JoB [v: ${dd}/${mm}/${yyyy}]`;
+  })();
+
+  const LUPA_RADIO_CM = 2.5;
+  const PX_POR_CM = 37.8;
+  const LUPA_RADIO_PX = Math.round(LUPA_RADIO_CM * PX_POR_CM);
+  const LUPA_DIAMETRO_PX = LUPA_RADIO_PX * 2;
+  const LUPA_ZOOM = 2.2;
+
+  lupaOverlay.style.width = LUPA_DIAMETRO_PX + 'px';
+  lupaOverlay.style.height = LUPA_DIAMETRO_PX + 'px';
+  lupaCanvas.width = LUPA_DIAMETRO_PX;
+  lupaCanvas.height = LUPA_DIAMETRO_PX;
+
+  let lupaArrastrando = false;
+
+  function ProcesoActivarLupa() {
+    const yaActiva = btnLupa.classList.contains('activo');
+    if (yaActiva) {
+      btnLupa.classList.remove('activo');
+      lupaOverlay.style.display = 'none';
+      setTool('lapiz', btnLapiz);
+      return;
+    }
+    setTool('lupa', btnLupa);
+  }
+  bindButton(btnLupa, () => ProcesoActivarLupa());
+
+  barraLateral.addEventListener('click', () => {
+    if (!btnLupa.classList.contains('activo')) {
+      lupaOverlay.style.display = 'none';
+      lupaArrastrando = false;
+    }
+  });
+
+  function coordenadasLupa(e) {
+    const rect = contenedor.getBoundingClientRect();
+    const scaleX = Pizarra.W / rect.width;
+    const scaleY = Pizarra.H / rect.height;
+    let cx, cy;
+    if (e.touches && e.touches.length) {
+      cx = e.touches[0].clientX; cy = e.touches[0].clientY;
+    } else if (e.changedTouches && e.changedTouches.length) {
+      cx = e.changedTouches[0].clientX; cy = e.changedTouches[0].clientY;
+    } else {
+      cx = e.clientX; cy = e.clientY;
+    }
+    const xLocal = (cx - rect.left) * scaleX;
+    const yLocal = (cy - rect.top) * scaleY;
+    const { zoom, panX, panY } = Pizarra.getTransform();
+    const xCanvas = (xLocal - panX) / zoom;
+    const yCanvas = (yLocal - panY) / zoom;
+    return { xLocal, yLocal, xCanvas, yCanvas };
+  }
+
+  function dibujarLupa(xCanvas, yCanvas) {
+    const { zoom } = Pizarra.getTransform();
+    const radioFuente = LUPA_RADIO_PX / (LUPA_ZOOM * zoom);
+    const sx = xCanvas - radioFuente;
+    const sy = yCanvas - radioFuente;
+    const s = radioFuente * 2;
+
+    ctxLupa.clearRect(0, 0, LUPA_DIAMETRO_PX, LUPA_DIAMETRO_PX);
+    [Pizarra.getCanvasFondo(), Pizarra.getCanvasPrincipal(), Pizarra.getCanvasTemporal(), Pizarra.getCanvasGrid()]
+      .forEach(capa => ctxLupa.drawImage(capa, sx, sy, s, s, 0, 0, LUPA_DIAMETRO_PX, LUPA_DIAMETRO_PX));
+    return radioFuente;
+  }
+
+  // El mouse/dedo puede generar cientos de eventos por segundo: se redibuja una vez por cuadro.
+  let lupaPendiente = null;
+  let lupaFrameId = 0;
+  function actualizarLupa(e) {
+    lupaPendiente = coordenadasLupa(e);
+    if (lupaFrameId) return;
+    lupaFrameId = requestAnimationFrame(() => {
+      lupaFrameId = 0;
+      const c = lupaPendiente;
+      if (!c) return;
+      lupaOverlay.style.left = (c.xLocal - LUPA_RADIO_PX) + 'px';
+      lupaOverlay.style.top = (c.yLocal - LUPA_RADIO_PX) + 'px';
+      dibujarLupa(c.xCanvas, c.yCanvas);
+    });
+  }
+
+  function lupaPointerDown(e) {
+    if (!btnLupa.classList.contains('activo')) return;
+    lupaArrastrando = true;
+    lupaOverlay.style.display = 'block';
+    actualizarLupa(e);
+  }
+  function lupaPointerMove(e) {
+    if (!btnLupa.classList.contains('activo') || !lupaArrastrando) return;
+    actualizarLupa(e);
+  }
+  function lupaPointerUp() {
+    lupaArrastrando = false;
+    lupaPendiente = null;
+    if (lupaFrameId) { cancelAnimationFrame(lupaFrameId); lupaFrameId = 0; }
+    if (btnLupa.classList.contains('activo')) {
+      lupaOverlay.style.display = 'none';
+    }
+  }
+
+  contenedor.addEventListener('mousedown', lupaPointerDown);
+  contenedor.addEventListener('touchstart', lupaPointerDown, { passive: false });
+  window.addEventListener('mousemove', lupaPointerMove);
+  window.addEventListener('touchmove', lupaPointerMove, { passive: false });
+  window.addEventListener('mouseup', lupaPointerUp);
+  window.addEventListener('touchend', lupaPointerUp);
+
+  const CM_A_PX = 37.795;
+  const MARCADOR_ANCHO_TABLERO = 6 * CM_A_PX;
+  const MARCADOR_ALTO_TABLERO = 1.5 * CM_A_PX;
+  let marcadorVisible = false;
+
+  function dibujarMarcadorLocal() {
+    ctxMarcador.clearRect(0, 0, Pizarra.W, Pizarra.H);
+    if (!marcadorVisible) {
+      canvasMarcador.style.display = 'none';
+      return;
+    }
+    canvasMarcador.style.display = 'block';
+    const centro = Pizarra.getPuntoDeCentroEnTablero();
+    const x = centro.x - MARCADOR_ANCHO_TABLERO / 2;
+    const y = centro.y - MARCADOR_ALTO_TABLERO / 2;
+    ctxMarcador.save();
+    ctxMarcador.fillStyle = 'rgba(37, 99, 235, 0.14)';
+    ctxMarcador.strokeStyle = 'rgba(37, 99, 235, 0.55)';
+    ctxMarcador.lineWidth = 2;
+    const r = 10;
+    ctxMarcador.beginPath();
+    ctxMarcador.roundRect(x, y, MARCADOR_ANCHO_TABLERO, MARCADOR_ALTO_TABLERO, r);
+    ctxMarcador.fill();
+    ctxMarcador.stroke();
+    ctxMarcador.restore();
+  }
+
+  Pizarra.setOnCambioContenido(() => {});
+  Pizarra.setOnCambioTransform(() => {
+    if (!marcadorVisible) return;
+    dibujarMarcadorLocal();
+  });
+
+  function ProcesoActualizarYMarcador() {
+    marcadorVisible = !marcadorVisible;
+    btnActualizarMarcador.classList.toggle('activo', marcadorVisible);
+    dibujarMarcadorLocal();
+  }
+  bindButton(btnActualizarMarcador, () => ProcesoActualizarYMarcador());
+
+  function ProcesoMoverVista(dx, dy) {
+    const { zoom } = Pizarra.getTransform();
+    Pizarra.moverVista(dx * zoom, dy * zoom);
+  }
+  bindButton(btnMoverIzquierda, () => ProcesoMoverVista(MARCADOR_ANCHO_TABLERO * 0.75, 0));
+  bindButton(btnMoverDerecha, () => ProcesoMoverVista(-MARCADOR_ANCHO_TABLERO * 0.75, 0));
+  bindButton(btnMoverArriba, () => ProcesoMoverVista(0, MARCADOR_ALTO_TABLERO));
+  bindButton(btnMoverAbajo, () => ProcesoMoverVista(0, -MARCADOR_ALTO_TABLERO));
+
+  function actualizarIndicadorZoom() {
+    const zoom = Pizarra.getTransform().zoom;
+    const porcentaje = Math.round(zoom * 100);
+    const indicador = document.getElementById('indicadorZoom');
+    if (indicador) indicador.textContent = porcentaje + '%';
+  }
+
+  // ------------------------------------------------------------------
+  // INSTALAR COMO APLICACIÓN (función libre)
+  // - Chrome/Edge/Android: usa el diálogo nativo (beforeinstallprompt).
+  // - iOS, Safari y otros: muestra una ayuda corta con los pasos del navegador.
+  // - Si la app ya corre instalada (modo standalone), el botón se oculta.
+  // ------------------------------------------------------------------
+  const btnInstalarApp = document.getElementById('btnInstalarApp');
+  const separadorInstalar = document.getElementById('separadorInstalar');
+  const modalInstalarFondo = document.getElementById('modalInstalarFondo');
+  const modalInstalarTexto = document.getElementById('modalInstalarTexto');
+  const btnCerrarInstalar = document.getElementById('btnCerrarInstalar');
+  let eventoInstalacionDiferido = null;
+
+  function estaInstaladaComoApp() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+           window.matchMedia('(display-mode: fullscreen)').matches ||
+           window.navigator.standalone === true;
+  }
+
+  function actualizarBotonInstalar() {
+    const ocultar = estaInstaladaComoApp();
+    btnInstalarApp.style.display = ocultar ? 'none' : 'inline-flex';
+    separadorInstalar.style.display = ocultar ? 'none' : 'block';
+  }
+
+  function textoAyudaInstalacion() {
+    const ua = navigator.userAgent || '';
+    const esIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const esAndroid = /Android/i.test(ua);
+    const esFirefox = /Firefox\//.test(ua) && !esAndroid;
+    const esSafariEscritorio = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua) && !esIOS;
+    if (location.protocol === 'file:') {
+      return 'Estás usando la pizarra como <strong>archivo local</strong>, y así ya funciona sin internet: solo guarda este archivo en el equipo y ábrelo cuando lo necesites. Para instalarla como aplicación, el navegador exige abrirla desde una dirección web segura (<strong>https://</strong>) o desde <strong>localhost</strong>.';
+    }
+    if (esIOS) {
+      return 'En iPhone o iPad: toca el botón <strong>Compartir</strong> (el cuadro con la flecha hacia arriba) y elige <strong>«Añadir a pantalla de inicio»</strong>.';
+    }
+    if (esSafariEscritorio) {
+      return 'En Safari (Mac): abre el menú <strong>Archivo</strong> y elige <strong>«Añadir al Dock»</strong>.';
+    }
+    if (esFirefox) {
+      return 'Firefox de escritorio no permite instalar aplicaciones web. Abre esta página en <strong>Chrome</strong> o <strong>Edge</strong> para instalarla.';
+    }
+    if (esAndroid) {
+      return 'Abre el menú <strong>⋮</strong> del navegador y elige <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.';
+    }
+    return 'Busca el ícono de instalar <i class="fas fa-download"></i> en la barra de direcciones, o abre el menú del navegador (<strong>⋮</strong>) y elige <strong>«Instalar Pizarrón JoB»</strong> (en Chrome: «Guardar y compartir» → «Instalar página como aplicación»). Si no aparece, recarga la página; se requiere HTTPS.';
+  }
+
+  function cerrarModalInstalacion() { modalInstalarFondo.classList.remove('visible'); }
+  btnCerrarInstalar.addEventListener('click', cerrarModalInstalacion);
+  modalInstalarFondo.addEventListener('click', (e) => { if (e.target === modalInstalarFondo) cerrarModalInstalacion(); });
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    eventoInstalacionDiferido = e;
+    actualizarBotonInstalar();
+  });
+
+  bindButton(btnInstalarApp, async () => {
+    if (!eventoInstalacionDiferido) {
+      modalInstalarTexto.innerHTML = textoAyudaInstalacion();
+      modalInstalarFondo.classList.add('visible');
+      return;
+    }
+    eventoInstalacionDiferido.prompt();
+    try {
+      const eleccion = await eventoInstalacionDiferido.userChoice;
+      if (eleccion && eleccion.outcome === 'accepted') {
+        btnInstalarApp.style.display = 'none';
+        separadorInstalar.style.display = 'none';
+      }
+    } catch (err) { /* el usuario cerró el diálogo */ }
+    eventoInstalacionDiferido = null;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    eventoInstalacionDiferido = null;
+    btnInstalarApp.style.display = 'none';
+    separadorInstalar.style.display = 'none';
+    console.log('✅ Pizarrón instalado como aplicación.');
+  });
+
+  window.matchMedia('(display-mode: standalone)').addEventListener('change', actualizarBotonInstalar);
+  actualizarBotonInstalar();
+
+  // ------------------------------------------------------------------
+  // IDENTIDAD DE LA APLICACIÓN (todo dentro de este único archivo)
+  // Genera, ya con la pizarra en pantalla (en un momento libre, sin retrasar nada):
+  //   · el ícono de la pestaña y de iOS,
+  //   · el manifest (nombre, colores, íconos) como un archivo virtual en memoria.
+  // Para cambiar el ícono, edita los dibujos SVG de abajo (viewBox 512×512).
+  // Nota: no se usa service worker (exige un archivo aparte). Esta página ya es
+  // completamente autónoma, así que también se puede guardar y abrir sin internet.
+  // ------------------------------------------------------------------
+  const ICONO_SVG = {
+    normal: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4560"/><stop offset="1" stop-color="#16202e"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#f)"/><g ><rect x="86" y="86" width="340" height="340" rx="40" fill="none" stroke="#e9eef5" stroke-opacity=".22" stroke-width="10"/><rect x="118" y="150" width="190" height="40" rx="20" fill="#ffd93d" opacity=".95"/><path d="M118 322c40-60 78 60 118 0s78-60 118 0" fill="none" stroke="#f7f9fc" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(45 340 190)"><rect x="318" y="80" width="44" height="170" rx="6" fill="#4f8cff"/><rect x="318" y="80" width="44" height="30" rx="6" fill="#ff7a8a"/><rect x="318" y="104" width="44" height="12" fill="#cfd8e6"/><path d="M318 250h44l-22 52z" fill="#f2d2a9"/><path d="M332 279h16l-8 23z" fill="#2b3446"/></g></g></svg>`,
+    maskable: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4560"/><stop offset="1" stop-color="#16202e"/></linearGradient></defs><rect width="512" height="512" rx="0" fill="url(#f)"/><g transform="translate(256 256) scale(0.78) translate(-256 -256)"><rect x="86" y="86" width="340" height="340" rx="40" fill="none" stroke="#e9eef5" stroke-opacity=".22" stroke-width="10"/><rect x="118" y="150" width="190" height="40" rx="20" fill="#ffd93d" opacity=".95"/><path d="M118 322c40-60 78 60 118 0s78-60 118 0" fill="none" stroke="#f7f9fc" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(45 340 190)"><rect x="318" y="80" width="44" height="170" rx="6" fill="#4f8cff"/><rect x="318" y="80" width="44" height="30" rx="6" fill="#ff7a8a"/><rect x="318" y="104" width="44" height="12" fill="#cfd8e6"/><path d="M318 250h44l-22 52z" fill="#f2d2a9"/><path d="M332 279h16l-8 23z" fill="#2b3446"/></g></g></svg>` // a sangre completa, para que el sistema le aplique su propia forma
+  };
+  function svgAPng(svg, tam) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = c.height = tam;
+        c.getContext('2d').drawImage(img, 0, 0, tam, tam);
+        resolve(c.toDataURL('image/png'));
+      };
+      img.onerror = reject;
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  function ponerLink(rel, href, extras) {
+    document.querySelectorAll('link[rel="' + rel + '"]').forEach(l => l.remove());
+    const l = document.createElement('link');
+    l.rel = rel;
+    l.href = href;
+    Object.keys(extras || {}).forEach(k => l.setAttribute(k, extras[k]));
+    document.head.appendChild(l);
+  }
+  async function ProcesoIdentidadApp() {
+    try {
+      const [i192, i512, iMask, iApple] = await Promise.all([
+        svgAPng(ICONO_SVG.normal, 192),
+        svgAPng(ICONO_SVG.normal, 512),
+        svgAPng(ICONO_SVG.maskable, 512),
+        svgAPng(ICONO_SVG.maskable, 180)
+      ]);
+      ponerLink('icon', i192, { type: 'image/png', sizes: '192x192' });
+      ponerLink('apple-touch-icon', iApple, { sizes: '180x180' });
+
+      // El manifest solo tiene sentido en una dirección web (http/https), no en un archivo local.
+      if (/^https?:$/.test(location.protocol)) {
+        const inicio = location.origin + location.pathname;
+        const manifiesto = {
+          name: 'Pizarrón Digital JoB',
+          short_name: 'Pizarrón JB',
+          description: 'Pizarra digital interactiva para pantalla pizarrón: dibujo, resaltador, formas, selección, lápiz temporal e impresión.',
+          start_url: inicio,
+          id: inicio,
+          scope: inicio.slice(0, inicio.lastIndexOf('/') + 1),
+          display: 'standalone',
+          orientation: 'landscape',
+          background_color: '#f0f2f5',
+          theme_color: '#1a2634',
+          lang: 'es',
+          categories: ['education', 'productivity'],
+          icons: [
+            { src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: iMask, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        };
+        const archivoVirtual = URL.createObjectURL(new Blob([JSON.stringify(manifiesto)], { type: 'application/manifest+json' }));
+        ponerLink('manifest', archivoVirtual);
+      }
+    } catch (err) {
+      console.warn('No se pudo preparar la identidad de la aplicación:', err);
+    }
+  }
+  window.addEventListener('load', () => {
+    if (window.requestIdleCallback) window.requestIdleCallback(ProcesoIdentidadApp, { timeout: 2000 });
+    else setTimeout(ProcesoIdentidadApp, 300);
+  });
+
+  // ------------------------------------------------------------------
+  // MENÚ SUPERIOR FLOTANTE: se arrastra desde el agarre (⋮⋮) y recuerda su lugar.
+  // Se mueve dentro del propio pizarrón (mismo sistema de coordenadas), por eso
+  // la distancia arrastrada se divide por la escala con la que se ajusta la pantalla.
+  // Doble clic sobre el agarre: vuelve a la esquina superior izquierda.
+  // ------------------------------------------------------------------
+  (function ProcesoBarraFlotante() {
+    const barra = document.getElementById('barraSuperior');
+    const agarre = document.getElementById('agarreBarraSuperior');
+    const marco = document.querySelector('.pizarra-wrapper');
+    const CLAVE_POS = 'pizarron_jb_pos_barra';
+    let arrastre = null;
+
+    function limitar(left, top) {
+      const maxL = Math.max(0, marco.clientWidth - barra.offsetWidth);
+      const maxT = Math.max(0, marco.clientHeight - barra.offsetHeight);
+      return { left: Math.min(Math.max(0, left), maxL), top: Math.min(Math.max(0, top), maxT) };
+    }
+    function colocar(left, top) {
+      const p = limitar(left, top);
+      barra.style.left = p.left + 'px';
+      barra.style.top = p.top + 'px';
+      return p;
+    }
+    function guardarPos(p) { try { localStorage.setItem(CLAVE_POS, JSON.stringify(p)); } catch (e) {} }
+    function restablecerPos() {
+      barra.style.left = '';
+      barra.style.top = '';
+      try { localStorage.removeItem(CLAVE_POS); } catch (e) {}
+    }
+
+    agarre.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      const escala = marco.getBoundingClientRect().width / marco.offsetWidth || 1;
+      arrastre = { id: e.pointerId, escala, x0: e.clientX, y0: e.clientY, left0: barra.offsetLeft, top0: barra.offsetTop };
+      try { agarre.setPointerCapture(e.pointerId); } catch (err) {}
+      barra.classList.add('arrastrando');
+    });
+    agarre.addEventListener('pointermove', (e) => {
+      if (!arrastre || e.pointerId !== arrastre.id) return;
+      colocar(arrastre.left0 + (e.clientX - arrastre.x0) / arrastre.escala,
+              arrastre.top0 + (e.clientY - arrastre.y0) / arrastre.escala);
+    });
+    function terminarArrastre(e) {
+      if (!arrastre || e.pointerId !== arrastre.id) return;
+      arrastre = null;
+      barra.classList.remove('arrastrando');
+      guardarPos({ left: barra.offsetLeft, top: barra.offsetTop });
+    }
+    agarre.addEventListener('pointerup', terminarArrastre);
+    agarre.addEventListener('pointercancel', terminarArrastre);
+    agarre.addEventListener('dblclick', restablecerPos);
+
+    // Si el menú se expande y se saldría del pizarrón, se reacomoda.
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        if (arrastre || !barra.style.left) return;
+        colocar(barra.offsetLeft, barra.offsetTop);
+      }).observe(barra);
+    }
+
+    // Posición recordada de la sesión anterior
+    try {
+      const guardada = JSON.parse(localStorage.getItem(CLAVE_POS) || 'null');
+      if (guardada && Number.isFinite(guardada.left) && Number.isFinite(guardada.top)) {
+        colocar(guardada.left, guardada.top);
+      }
+    } catch (e) {}
+  })();
+
+  // ===== Inicialización =====
+  Pizarra.setHerramienta('neutro', 'principal');
+  Pizarra.setColor('#1a1a1a');
+  Pizarra.setGrosor(3, 'principal');
+  Pizarra.setOpacidad(100, 'principal');
+  Pizarra.setFondo('#d9e8f5');
+
+  Pizarra.inicializarHistorial();
+
+  [toggleGrupo1, toggleGrupo2].forEach(t => t.querySelector('i:first-child').className = 'fas fa-chevron-down');
+  selectorCP.actualizarBotonesPanel();
+
+  paginas = [crearPaginaVacia('Pág. 1')];
+  paginaActivaIndex = 0;
+  RenderizarPestanas();
+  actualizarBotonInterruptorFondoImagen();
+  actualizarIndicadorZoom();
+
+  console.log('✅ Versión P-clase lista. Lógica de guardado/apertura optimizada para móvil y desktop.');
+})();
+</script>
+</body>
+</html>
