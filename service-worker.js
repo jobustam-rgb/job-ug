@@ -14,7 +14,7 @@ const CACHE = 'pizarron-jobug-' + VERSION;
 
 const ARCHIVOS_LOCALES = [
   './',
-  './JoB-UG.html',
+  './index.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
